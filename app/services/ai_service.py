@@ -104,7 +104,7 @@ class AIService:
             products_summary = "\n".join(prod_lines) if prod_lines else "Hiện tại tất cả phụ kiện đang tạm hết hàng."
 
             return f"""
-THÔNG TIN CỬA HÀNG PET HAVEN:
+THÔNG TIN CỬA HÀNG PET HAKAI:
 - Tên cửa hàng: Pet Hakai - Thế Giới Thú Cưng & Phụ Kiện Cao Cấp
 - Địa chỉ showroom: 123 Đường Cầu Giấy, Quận Cầu Giấy, TP. Hà Nội
 - Hotline hỗ trợ & tư vấn 24/7: 0862.140.010
@@ -413,9 +413,24 @@ NGUYÊN TẮC TƯ VẤN BÁN HÀNG:
         shop_context = AIService.get_shop_context()
         full_system_instruction = f"{BASE_SYSTEM_INSTRUCTION}\n\n{shop_context}"
 
-        # Fast model candidates (prioritize ultra-fast flash models)
-        configured_model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash").strip()
-        model_candidates = [configured_model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-flash-latest"]
+        # Ultra-fast model candidates (prioritizing flash-lite for sub-second responses)
+        try:
+            configured_model = (current_app.config.get("GEMINI_MODEL") if current_app else None) or os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+        except RuntimeError:
+            configured_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+        configured_model = configured_model.strip() if configured_model else "gemini-2.5-flash-lite"
+
+        # Model fallback chain tailored for lowest latency
+        model_candidates = [
+            configured_model,
+            "gemini-2.5-flash-lite",
+            "gemini-2.0-flash-lite",
+            "gemini-2.0-flash-lite-preview-02-05",
+            "gemini-1.5-flash-8b",
+            "gemini-2.0-flash",
+            "gemini-1.5-flash",
+        ]
         unique_models = []
         for m in model_candidates:
             if m and m not in unique_models:
@@ -423,14 +438,23 @@ NGUYÊN TẮC TƯ VẤN BÁN HÀNG:
 
         for model_name in unique_models:
             try:
-                # Try google.genai SDK
+                # 1. Try modern google.genai SDK
                 try:
                     from google import genai
+                    from google.genai import types
+
                     client = genai.Client(api_key=api_key)
                     full_prompt = f"{full_system_instruction}\n\nCâu hỏi của khách hàng: {clean_message}"
+
+                    config = types.GenerateContentConfig(
+                        temperature=0.3,
+                        max_output_tokens=600,
+                        top_p=0.85,
+                    )
                     response = client.models.generate_content(
                         model=model_name,
                         contents=full_prompt,
+                        config=config,
                     )
                     if response and response.text:
                         return {
@@ -438,13 +462,19 @@ NGUYÊN TẮC TƯ VẤN BÁN HÀNG:
                             "success": True,
                             "source": f"gemini ({model_name})",
                         }
-                except ImportError:
-                    # Fallback to google.generativeai
+                except (ImportError, AttributeError):
+                    # 2. Fallback to google.generativeai SDK
                     import google.generativeai as gai
                     gai.configure(api_key=api_key)
+                    generation_config = {
+                        "temperature": 0.3,
+                        "max_output_tokens": 600,
+                        "top_p": 0.85,
+                    }
                     model = gai.GenerativeModel(
                         model_name=model_name,
-                        system_instruction=full_system_instruction
+                        system_instruction=full_system_instruction,
+                        generation_config=generation_config,
                     )
                     response = model.generate_content(clean_message)
                     if response and response.text:
