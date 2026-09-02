@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Liên Hệ & Hỗ Trợ - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title"><i class="fa-solid fa-headset"></i> Liên Hệ Với Chúng Tôi</h1>
+        <p class="page-subtitle">Đội ngũ chuyên gia và bác sĩ thú y luôn sẵn sàng hỗ trợ bạn</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="contact-grid">
+        <div class="contact-info-card">
+            <h3>Thông Tin Trực Tiếp</h3>
+            <ul class="contact-list mt-4">
+                <li>
+                    <i class="fa-solid fa-location-dot text-primary"></i>
+                    <div>
+                        <strong>Địa chỉ cửa hàng:</strong>
+                        <p>123 Đường Cầu Giấy, Quận Cầu Giấy, TP. Hà Nội</p>
+                    </div>
+                </li>
+                <li>
+                    <i class="fa-solid fa-phone text-success"></i>
+                    <div>
+                        <strong>Hotline hỗ trợ:</strong>
+                        <p>0862.140.010 (8:00 - 21:30)</p>
+                    </div>
+                </li>
+                <li>
+                    <i class="fa-solid fa-envelope text-warning"></i>
+                    <div>
+                        <strong>Email:</strong>
+                        <p>contact@pethakai.com</p>
+                    </div>
+                </li>
+                <li>
+                    <i class="fa-solid fa-robot text-info"></i>
+                    <div>
+                        <strong>Trợ lý AI Bác Sĩ Thú Y:</strong>
+                        <p>Tư vấn trực tuyến 24/7 ở góc phải màn hình</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="contact-form-card">
+            <h3>Gửi Lời Nhắn</h3>
+            <form action="#" method="POST" onsubmit="alert('Cảm ơn bạn đã gửi lời nhắn! Chúng tôi sẽ liên hệ lại sớm nhất.'); return false;">
+                <div class="form-group mb-3">
+                    <label class="form-label required">Họ và tên</label>
+                    <input type="text" class="form-control" required placeholder="Nguyễn Văn A">
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label required">Số điện thoại</label>
+                    <input type="tel" class="form-control" required placeholder="0987654321">
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label required">Nội dung câu hỏi</label>
+                    <textarea class="form-control" rows="4" required placeholder="Bạn cần tư vấn về giống thú cưng nào?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Gửi Lời Nhắn</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

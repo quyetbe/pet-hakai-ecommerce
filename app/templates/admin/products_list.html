@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Quản Trị Sản Phẩm & Phụ Kiện - Admin Dashboard | Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title"><i class="fa-solid fa-boxes-stacked"></i> Quản Lý Sản Phẩm & Phụ Kiện Thú Cưng</h1>
+        <p class="page-subtitle">Thêm mới, chỉnh sửa thông tin, giá bán, hình ảnh và số lượng tồn kho phụ kiện</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Admin Action Bar -->
+    <div class="admin-toolbar flex-between mb-4">
+        <div class="admin-stats-summary">
+            <span>Tổng số: <strong>{{ pagination.total }}</strong> sản phẩm / phụ kiện</span>
+        </div>
+        <div class="admin-actions flex-gap">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin.list_pets') }}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-paw"></i> Quản Lý Pet
+            </a>
+            <a href="{{ url_for('admin.create_product') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus-circle"></i> Thêm Sản Phẩm Mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="admin-filter-card mb-4">
+        <form action="{{ url_for('admin.list_products') }}" method="GET" class="admin-filter-form">
+            <div class="form-row">
+                <div class="form-group col-md-5">
+                    <input type="text" name="q" class="form-control" placeholder="Tìm theo tên sản phẩm, thương hiệu..." value="{{ query or '' }}">
+                </div>
+                <div class="form-group col-md-3">
+                    <select name="category_id" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tất cả danh mục sản phẩm</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group col-md-2">
+                    <select name="status" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="AVAILABLE" {% if status == 'AVAILABLE' %}selected{% endif %}>Đang bán</option>
+                        <option value="SOLD_OUT" {% if status == 'SOLD_OUT' %}selected{% endif %}>Hết hàng</option>
+                        <option value="HIDDEN" {% if status == 'HIDDEN' %}selected{% endif %}>Đang ẩn</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-2 flex-gap">
+                    <button type="submit" class="btn btn-primary btn-block">Tìm kiếm</button>
+                    {% if query or category_id or status %}
+                    <a href="{{ url_for('admin.list_products') }}" class="btn btn-outline-secondary" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    {% if products %}
+    <div class="admin-table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th width="60">ID</th>
+                    <th width="90">Ảnh</th>
+                    <th>Tên Sản Phẩm</th>
+                    <th>Danh Mục & Thương Hiệu</th>
+                    <th>Giá Bán</th>
+                    <th>Tồn Kho</th>
+                    <th>Trạng Thái</th>
+                    <th width="180" class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prod in products %}
+                <tr>
+                    <td>#{{ prod.id }}</td>
+                    <td>
+                        <img src="{{ prod.image_url }}" alt="{{ prod.name }}" class="admin-pet-thumb">
+                    </td>
+                    <td>
+                        <a href="{{ url_for('products.product_detail', product_id=prod.id) }}" target="_blank" class="font-bold text-dark d-block">
+                            {{ prod.name }} <i class="fa-solid fa-arrow-up-right-from-square text-xs text-muted"></i>
+                        </a>
+                        <small class="text-muted line-clamp-1">{{ prod.description[:50] }}...</small>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ prod.category.name if prod.category else 'N/A' }}</span>
+                        <div class="text-sm mt-1 font-bold text-muted">{{ prod.brand }}</div>
+                    </td>
+                    <td>
+                        <strong class="text-danger font-bold">{{ prod.formatted_price }}</strong>
+                    </td>
+                    <td>
+                        {% if prod.stock_quantity > 5 %}
+                        <span class="stock-badge stock-available">{{ prod.stock_quantity }} món</span>
+                        {% elif prod.stock_quantity > 0 %}
+                        <span class="stock-badge bg-amber-light text-warning">Còn {{ prod.stock_quantity }} món</span>
+                        {% else %}
+                        <span class="stock-badge stock-out">Hết hàng</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if prod.status == 'AVAILABLE' %}
+                        <span class="badge badge-success">Đang bán</span>
+                        {% elif prod.status == 'SOLD_OUT' %}
+                        <span class="badge badge-warning">Hết hàng</span>
+                        {% else %}
+                        <span class="badge badge-secondary">Đang ẩn</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="admin-btn-group">
+                            <a href="{{ url_for('admin.edit_product', product_id=prod.id) }}" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa sản phẩm">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            
+                            <!-- Toggle Status Form -->
+                            <form action="{{ url_for('admin.toggle_product_status', product_id=prod.id) }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Ẩn/Hiện sản phẩm">
+                                    <i class="fa-solid {% if prod.status == 'AVAILABLE' %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+                                </button>
+                            </form>
+
+                            <!-- Delete Form -->
+                            <form action="{{ url_for('admin.delete_product', product_id=prod.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm \'{{ prod.name }}\' không?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa sản phẩm">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <div class="p-3 border-top">
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li><a href="{{ url_for('admin.list_products', page=pagination.prev_num, q=query, category_id=category_id, status=status) }}">&laquo;</a></li>
+                {% endif %}
+                {% for p in range(1, pagination.pages + 1) %}
+                <li class="{% if p == pagination.page %}active{% endif %}">
+                    <a href="{{ url_for('admin.list_products', page=p, q=query, category_id=category_id, status=status) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                {% if pagination.has_next %}
+                <li><a href="{{ url_for('admin.list_products', page=pagination.next_num, q=query, category_id=category_id, status=status) }}">&raquo;</a></li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon"><i class="fa-solid fa-box-open fa-3x text-muted"></i></div>
+        <h3>Không tìm thấy sản phẩm nào</h3>
+        <p class="text-muted">Thử thay đổi bộ lọc hoặc thêm một sản phẩm mới vào cửa hàng.</p>
+        <a href="{{ url_for('admin.create_product') }}" class="btn btn-primary mt-3">
+            <i class="fa-solid fa-plus-circle"></i> Thêm Sản Phẩm Mới
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

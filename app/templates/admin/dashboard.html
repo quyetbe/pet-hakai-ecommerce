@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Tổng Quan Quản Trị - Admin Dashboard | Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner admin-banner">
+    <div class="container">
+        <div class="flex-between align-center">
+            <div>
+                <h1 class="page-title"><i class="fa-solid fa-chart-line"></i> Trung Tâm Quản Trị Hệ Thống</h1>
+                <p class="page-subtitle">Quản lý kho thú cưng, sản phẩm phụ kiện, đơn hàng và doanh thu</p>
+            </div>
+            <div class="flex-gap">
+                <a href="{{ url_for('admin.create_pet') }}" class="btn btn-warning">
+                    <i class="fa-solid fa-plus-circle"></i> Thêm Thú Cưng
+                </a>
+                <a href="{{ url_for('admin.create_product') }}" class="btn btn-outline-light">
+                    <i class="fa-solid fa-plus"></i> Thêm Sản Phẩm
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Stat Cards Grid -->
+    <div class="admin-stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon-wrap bg-blue-light text-primary">
+                <i class="fa-solid fa-paw"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Tổng Thú Cưng</span>
+                <h2 class="stat-number">{{ total_pets }}</h2>
+                <span class="stat-sub text-success"><i class="fa-solid fa-check"></i> {{ available_pets }} bé sẵn sàng</span>
+            </div>
+            <a href="{{ url_for('admin.list_pets') }}" class="stat-link">Quản lý <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrap bg-amber-light text-warning">
+                <i class="fa-solid fa-bone"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Tổng Phụ Kiện / Thức Ăn</span>
+                <h2 class="stat-number">{{ total_products }}</h2>
+                <span class="stat-sub text-success"><i class="fa-solid fa-box"></i> {{ available_products }} mặt hàng còn hàng</span>
+            </div>
+            <a href="{{ url_for('admin.list_products') }}" class="stat-link">Quản lý <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrap bg-purple-light text-purple">
+                <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Tổng Đơn Hàng</span>
+                <h2 class="stat-number">{{ total_orders }}</h2>
+                <span class="stat-sub text-warning"><i class="fa-solid fa-hourglass-half"></i> {{ pending_orders }} đơn cần xử lý</span>
+            </div>
+            <a href="{{ url_for('admin.list_orders') }}" class="stat-link">Quản lý <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrap bg-green-light text-success">
+                <i class="fa-solid fa-coins"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Doanh Số Dự Tính</span>
+                <h2 class="stat-number text-danger">{{ total_revenue }}</h2>
+                <span class="stat-sub text-muted"><i class="fa-solid fa-qrcode"></i> VietQR & COD</span>
+            </div>
+            <a href="{{ url_for('admin.list_orders') }}" class="stat-link">Chi tiết <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Quick Sections Grid -->
+    <div class="admin-dashboard-sections mt-5">
+        <!-- Recent Orders -->
+        <div class="dashboard-section-card">
+            <div class="section-card-header flex-between">
+                <h3><i class="fa-solid fa-clock-rotate-left text-primary"></i> Đơn Hàng Mới Nhất</h3>
+                <a href="{{ url_for('admin.list_orders') }}" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+            </div>
+            {% if recent_orders %}
+            <div class="table-responsive">
+                <table class="table-compact">
+                    <thead>
+                        <tr>
+                            <th>Mã Đơn</th>
+                            <th>Khách Hàng</th>
+                            <th>Tổng Tiền</th>
+                            <th>Thanh Toán</th>
+                            <th>Trạng Thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ord in recent_orders %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('orders.track_order', code=ord.order_code) }}" target="_blank" class="font-bold text-primary">
+                                    {{ ord.order_code }}
+                                </a>
+                            </td>
+                            <td>{{ ord.recipient_name }}</td>
+                            <td><strong class="text-danger">{{ ord.formatted_total }}</strong></td>
+                            <td>
+                                {% if ord.payment_status == 'PAID' %}
+                                <span class="badge badge-success">Đã thanh toán</span>
+                                {% else %}
+                                <span class="badge badge-warning">Chờ thanh toán</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if ord.order_status == 'PENDING' %}
+                                <span class="badge badge-warning">Tiếp nhận</span>
+                                {% elif ord.order_status == 'SHIPPED' %}
+                                <span class="badge badge-primary">Đang giao</span>
+                                {% elif ord.order_status == 'DELIVERED' %}
+                                <span class="badge badge-success">Đã giao</span>
+                                {% else %}
+                                <span class="badge badge-secondary">{{ ord.order_status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted p-3">Chưa có đơn hàng nào.</p>
+            {% endif %}
+        </div>
+
+        <!-- Quick Access Sidebar -->
+        <div class="dashboard-quick-actions">
+            <div class="quick-actions-card">
+                <h3><i class="fa-solid fa-bolt text-warning"></i> Thao Tác Nhanh</h3>
+                <div class="quick-btn-list">
+                    <a href="{{ url_for('admin.create_pet') }}" class="quick-btn">
+                        <i class="fa-solid fa-plus-circle text-primary"></i>
+                        <div>
+                            <strong>Thêm Thú Cưng Mới</strong>
+                            <small>Đăng tải bé chó, mèo, chim, thú nhỏ</small>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('admin.create_product') }}" class="quick-btn">
+                        <i class="fa-solid fa-box-open text-warning"></i>
+                        <div>
+                            <strong>Thêm Sản Phẩm Phụ Kiện</strong>
+                            <small>Đăng thức ăn, pate, phụ kiện, đồ chơi</small>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('admin.list_pets') }}" class="quick-btn">
+                        <i class="fa-solid fa-paw text-success"></i>
+                        <div>
+                            <strong>Quản Lý Kho Thú Cưng</strong>
+                            <small>Sửa, xóa, cập nhật giá và tồn kho pet</small>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('admin.list_products') }}" class="quick-btn">
+                        <i class="fa-solid fa-cubes text-info"></i>
+                        <div>
+                            <strong>Quản Lý Sản Phẩm</strong>
+                            <small>Sửa, xóa, chỉnh số lượng phụ kiện</small>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('admin.list_orders') }}" class="quick-btn">
+                        <i class="fa-solid fa-receipt text-purple"></i>
+                        <div>
+                            <strong>Xác Nhận Đơn & VietQR</strong>
+                            <small>Cập nhật trạng thái giao và thanh toán</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

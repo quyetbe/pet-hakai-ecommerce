@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Quản Trị Thú Cưng - Admin Dashboard | Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title"><i class="fa-solid fa-screwdriver-wrench"></i> Quản Lý Danh Mục & Kho Thú Cưng</h1>
+        <p class="page-subtitle">Thêm mới, chỉnh sửa thông tin, cập nhật giá và tồn kho thú cưng</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Admin Action Bar -->
+    <div class="admin-toolbar flex-between mb-4">
+        <div class="admin-stats-summary">
+            <span>Tổng số: <strong>{{ pagination.total }}</strong> thú cưng</span>
+        </div>
+        <div class="admin-actions">
+            <a href="{{ url_for('admin.create_pet') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus-circle"></i> Thêm Thú Cưng Mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="admin-filter-card mb-4">
+        <form action="{{ url_for('admin.list_pets') }}" method="GET" class="admin-filter-form">
+            <div class="form-row">
+                <div class="form-group col-md-5">
+                    <input type="text" name="q" class="form-control" placeholder="Tìm theo tên hoặc giống loài..." value="{{ query or '' }}">
+                </div>
+                <div class="form-group col-md-3">
+                    <select name="category_id" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tất cả danh mục</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group col-md-2">
+                    <select name="status" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="AVAILABLE" {% if status == 'AVAILABLE' %}selected{% endif %}>Đang bán</option>
+                        <option value="SOLD_OUT" {% if status == 'SOLD_OUT' %}selected{% endif %}>Hết hàng</option>
+                        <option value="HIDDEN" {% if status == 'HIDDEN' %}selected{% endif %}>Đang ẩn</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-2 flex-gap">
+                    <button type="submit" class="btn btn-primary btn-block">Tìm kiếm</button>
+                    {% if query or category_id or status %}
+                    <a href="{{ url_for('admin.list_pets') }}" class="btn btn-outline-secondary" title="Đặt lại"><i class="fa-solid fa-rotate-left"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Pets Table -->
+    {% if pets %}
+    <div class="admin-table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th width="60">ID</th>
+                    <th width="90">Ảnh</th>
+                    <th>Tên thú cưng</th>
+                    <th>Giống loài & Danh mục</th>
+                    <th>Độ tuổi / Giới tính</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Trạng thái</th>
+                    <th width="180" class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pet in pets %}
+                <tr>
+                    <td>#{{ pet.id }}</td>
+                    <td>
+                        <img src="{{ pet.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ pet.name }}" class="admin-pet-thumb">
+                    </td>
+                    <td>
+                        <strong class="text-dark d-block">{{ pet.name }}</strong>
+                        <small class="text-muted">{{ pet.health_status[:35] }}...</small>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ pet.category.name if pet.category else 'N/A' }}</span>
+                        <div class="text-sm mt-1 text-muted">{{ pet.breed }}</div>
+                    </td>
+                    <td>
+                        <div>{{ pet.age_months }} tháng</div>
+                        <small class="text-muted">
+                            {% if pet.gender == 'MALE' %}<i class="fa-solid fa-mars text-info"></i> Đực{% else %}<i class="fa-solid fa-venus text-danger"></i> Cái{% endif %}
+                        </small>
+                    </td>
+                    <td>
+                        <strong class="text-danger">{{ pet.formatted_price }}</strong>
+                    </td>
+                    <td>
+                        <span class="stock-badge {% if pet.stock_quantity > 0 %}stock-available{% else %}stock-out{% endif %}">
+                            {{ pet.stock_quantity }} bé
+                        </span>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('admin.toggle_status', pet_id=pet.id) }}" method="POST" class="d-inline">
+                            {% if pet.status == 'AVAILABLE' %}
+                            <button type="submit" class="badge badge-success border-0 cursor-pointer" title="Bấm để ẩn">
+                                <i class="fa-solid fa-circle-check"></i> Đang bán
+                            </button>
+                            {% elif pet.status == 'SOLD_OUT' %}
+                            <span class="badge badge-warning">Hết hàng</span>
+                            {% else %}
+                            <button type="submit" class="badge badge-secondary border-0 cursor-pointer" title="Bấm để hiển thị lại">
+                                <i class="fa-solid fa-eye-slash"></i> Đang ẩn
+                            </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                    <td>
+                        <div class="admin-btn-group">
+                            <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Xem trên web">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                            <a href="{{ url_for('admin.edit_pet', pet_id=pet.id) }}" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa">
+                                <i class="fa-solid fa-pen-to-square"></i> Sửa
+                            </a>
+                            <form action="{{ url_for('admin.delete_pet', pet_id=pet.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bé \'{{ pet.name }}\'?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="pagination-wrap">
+        <ul class="pagination">
+            {% if pagination.has_prev %}
+            <li><a href="{{ url_for('admin.list_pets', page=pagination.prev_num, q=query, category_id=category_id, status=status) }}">&laquo; Trước</a></li>
+            {% endif %}
+
+            {% for p in range(1, pagination.pages + 1) %}
+            <li class="{% if p == pagination.page %}active{% endif %}">
+                <a href="{{ url_for('admin.list_pets', page=p, q=query, category_id=category_id, status=status) }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+
+            {% if pagination.has_next %}
+            <li><a href="{{ url_for('admin.list_pets', page=pagination.next_num, q=query, category_id=category_id, status=status) }}">Sau &raquo;</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon"><i class="fa-solid fa-box-open fa-3x text-muted"></i></div>
+        <h3>Không tìm thấy thú cưng nào</h3>
+        <p class="text-muted">Bạn có thể tạo mới thú cưng để bắt đầu bán hàng.</p>
+        <a href="{{ url_for('admin.create_pet') }}" class="btn btn-primary mt-3">
+            <i class="fa-solid fa-plus-circle"></i> Thêm Thú Cưng Mới Ngay
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

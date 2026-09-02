@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Tra Cứu & Theo Dõi Đơn Hàng - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title"><i class="fa-solid fa-truck-ramp-box"></i> Tra Cứu & Theo Dõi Đơn Hàng</h1>
+        <p class="page-subtitle">Kiểm tra lộ trình di chuyển của bé thú cưng và tình trạng đơn hàng thời gian thực</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Tracking Search Card -->
+    <div class="tracking-search-card">
+        <form action="{{ url_for('orders.track_order') }}" method="GET" class="tracking-form">
+            <div class="row align-items-end">
+                <div class="col-md-6 mb-3">
+                    <label for="orderCodeInput" class="form-label font-bold">
+                        <i class="fa-solid fa-barcode text-primary"></i> Nhập Mã Đơn Hàng <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="orderCodeInput" name="code" class="form-control form-control-lg" placeholder="Ví dụ: ORD-20260829-AB12" value="{{ order_code or '' }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="phoneInput" class="form-label font-bold">
+                        <i class="fa-solid fa-phone text-primary"></i> Số Điện Thoại (Tùy chọn)
+                    </label>
+                    <input type="tel" id="phoneInput" name="phone" class="form-control form-control-lg" placeholder="Số điện thoại nhận hàng" value="{{ phone or '' }}">
+                </div>
+                <div class="col-md-2 mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i class="fa-solid fa-magnifying-glass"></i> Tra Cứu
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if order %}
+    <!-- Tracking Result Container -->
+    <div class="tracking-result-card mt-5">
+        <!-- Order Header -->
+        <div class="tracking-header flex-between">
+            <div>
+                <h2 class="tracking-order-title">
+                    Đơn Hàng: <span class="text-primary">{{ order.order_code }}</span>
+                </h2>
+                <span class="text-muted">
+                    <i class="fa-regular fa-calendar-check"></i> Đặt lúc: {{ order.created_at.strftime('%d/%m/%Y %H:%M:%S') if order.created_at else '' }}
+                </span>
+            </div>
+            <div class="tracking-badges">
+                {% if order.order_status == 'PENDING' %}
+                <span class="badge badge-warning badge-lg"><i class="fa-solid fa-hourglass-half"></i> Chờ tiếp nhận</span>
+                {% elif order.order_status == 'PROCESSING' %}
+                <span class="badge badge-info badge-lg"><i class="fa-solid fa-stethoscope"></i> Đang chuẩn bị & khám sức khỏe</span>
+                {% elif order.order_status == 'SHIPPED' %}
+                <span class="badge badge-primary badge-lg"><i class="fa-solid fa-truck-fast"></i> Đang vận chuyển chuyên dụng</span>
+                {% elif order.order_status == 'DELIVERED' %}
+                <span class="badge badge-success badge-lg"><i class="fa-solid fa-house-chimney-user"></i> Đã giao thành công</span>
+                {% else %}
+                <span class="badge badge-danger badge-lg"><i class="fa-solid fa-ban"></i> Đã hủy</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Visual Stepper Progress -->
+        {% if order.order_status != 'CANCELLED' %}
+        <div class="tracking-stepper-wrap my-5">
+            <div class="stepper-track-bg"></div>
+            <div class="stepper-progress-bar" style="width: calc(({{ order.tracking_step }} - 1) / 3 * (100% - 140px));"></div>
+            
+            <div class="stepper-step {% if order.tracking_step >= 1 %}step-active{% endif %} {% if order.tracking_step > 1 %}step-completed{% endif %}">
+                <div class="step-icon-circle">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div class="step-label">
+                    <strong>1. Tiếp nhận đơn</strong>
+                    <span>Đã tạo đơn thành công</span>
+                </div>
+            </div>
+
+            <div class="stepper-step {% if order.tracking_step >= 2 %}step-active{% endif %} {% if order.tracking_step > 2 %}step-completed{% endif %}">
+                <div class="step-icon-circle">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <div class="step-label">
+                    <strong>2. Khám & Đóng gói</strong>
+                    <span>Bác sĩ thú y kiểm tra sức khỏe</span>
+                </div>
+            </div>
+
+            <div class="stepper-step {% if order.tracking_step >= 3 %}step-active{% endif %} {% if order.tracking_step > 3 %}step-completed{% endif %}">
+                <div class="step-icon-circle">
+                    <i class="fa-solid fa-truck-arrow-right"></i>
+                </div>
+                <div class="step-label">
+                    <strong>3. Vận chuyển xe lạnh</strong>
+                    <span>Đang trên đường giao đến bạn</span>
+                </div>
+            </div>
+
+            <div class="stepper-step {% if order.tracking_step >= 4 %}step-active step-completed{% endif %}">
+                <div class="step-icon-circle">
+                    <i class="fa-solid fa-house-circle-check"></i>
+                </div>
+                <div class="step-label">
+                    <strong>4. Đón bé về nhà</strong>
+                    <span>Giao thành công & ký bảo hành</span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-danger my-4">
+            <i class="fa-solid fa-triangle-exclamation"></i> Đơn hàng này đã bị hủy. Vui lòng liên hệ Hotline <strong>0862.140.010</strong> nếu bạn cần hỗ trợ thêm.
+        </div>
+        {% endif %}
+
+        <!-- VietQR Payment Card (if Banking and Unpaid) -->
+        {% if order.payment_method == 'BANKING' and order.payment_status != 'PAID' %}
+        <div class="vietqr-payment-card my-5">
+            <div class="vietqr-header">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-qrcode fa-2x text-primary mr-3"></i>
+                    <div>
+                        <h3 class="mb-0">Thanh Toán Chuyển Khoản Qua Mã VietQR</h3>
+                        <p class="text-muted mb-0">Mở App Ngân hàng (MB, VCB, Techcombank, VPBank, Momo...) quét mã để thanh toán tức thì</p>
+                    </div>
+                </div>
+                <span class="badge badge-warning"><i class="fa-solid fa-clock"></i> Chờ chuyển khoản</span>
+            </div>
+
+            <div class="vietqr-grid mt-4">
+                <!-- QR Image Column -->
+                <div class="vietqr-qr-col text-center">
+                    <div class="qr-frame">
+                        <img src="{{ order.vietqr_url }}" alt="VietQR Payment Code" class="vietqr-img" id="vietqrImage">
+                    </div>
+                    <small class="text-muted d-block mt-2"><i class="fa-solid fa-camera"></i> Quét mã bằng bất kỳ ứng dụng ngân hàng nào</small>
+                    <a href="{{ order.vietqr_url }}" target="_blank" download="vietqr-{{ order.order_code }}.png" class="btn btn-sm btn-outline-secondary mt-2">
+                        <i class="fa-solid fa-download"></i> Tải mã QR về máy
+                    </a>
+                </div>
+
+                <!-- Bank Info Column -->
+                <div class="vietqr-info-col">
+                    <div class="bank-info-table">
+                        <div class="bank-info-row">
+                            <span class="bank-label">Ngân hàng:</span>
+                            <strong class="bank-val text-primary">{{ order.bank_info.bank_name }}</strong>
+                        </div>
+
+                        <div class="bank-info-row">
+                            <span class="bank-label">Số tài khoản:</span>
+                            <div class="bank-val-copy">
+                                <strong id="copyAccNo">{{ order.bank_info.account_number }}</strong>
+                                <button type="button" class="btn-copy" onclick="copyToClipboard('{{ order.bank_info.account_number }}', 'Đã sao chép Số tài khoản!')">
+                                    <i class="fa-regular fa-copy"></i> Sao chép
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bank-info-row">
+                            <span class="bank-label">Chủ tài khoản:</span>
+                            <strong class="bank-val">{{ order.bank_info.account_name }}</strong>
+                        </div>
+
+                        <div class="bank-info-row">
+                            <span class="bank-label">Số tiền:</span>
+                            <div class="bank-val-copy">
+                                <strong class="text-danger font-bold text-lg" id="copyAmount">{{ order.formatted_total }}</strong>
+                                <button type="button" class="btn-copy" onclick="copyToClipboard('{{ order.bank_info.amount }}', 'Đã sao chép Số tiền!')">
+                                    <i class="fa-regular fa-copy"></i> Sao chép
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bank-info-row">
+                            <span class="bank-label">Nội dung chuyển tiền:</span>
+                            <div class="bank-val-copy">
+                                <strong class="text-primary font-bold" id="copyMemo">{{ order.bank_info.memo }}</strong>
+                                <button type="button" class="btn-copy" onclick="copyToClipboard('{{ order.bank_info.memo }}', 'Đã sao chép Nội dung CK!')">
+                                    <i class="fa-regular fa-copy"></i> Sao chép
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form action="{{ url_for('orders.confirm_payment', order_code=order.order_code) }}" method="POST" class="mt-3">
+                        <input type="hidden" name="next" value="{{ url_for('orders.track_order', code=order.order_code) }}">
+                        <button type="submit" class="btn btn-success btn-lg btn-block shadow-sm" style="font-size: 1.05rem; font-weight: 700; padding: 12px 18px;">
+                            <i class="fa-solid fa-circle-check"></i> Đã Nhận Tiền / Xác Nhận Thanh Toán Ngay
+                        </button>
+                    </form>
+
+                    <div class="qr-notice-box mt-3">
+                        <i class="fa-solid fa-circle-info text-info"></i> Vui lòng giữ nguyên <strong>Nội dung chuyển khoản</strong> hoặc nhấn <strong>Đã Nhận Tiền</strong> để đơn hàng được chuyển sang trạng thái chuẩn bị giao.
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% elif order.payment_method == 'BANKING' and order.payment_status == 'PAID' %}
+        <div class="alert alert-success my-4">
+            <i class="fa-solid fa-circle-check"></i> Đơn hàng đã được <strong>Thanh toán thành công</strong> qua Chuyển khoản VietQR.
+        </div>
+        {% endif %}
+
+        <!-- Order Information & Item Breakdown -->
+        <div class="tracking-details-grid mt-4">
+            <div class="info-box">
+                <h4><i class="fa-solid fa-user text-primary"></i> Thông Tin Nhận Hàng</h4>
+                <p><strong>Người nhận:</strong> {{ order.recipient_name }}</p>
+                <p><strong>Số điện thoại:</strong> {{ order.recipient_phone }}</p>
+                <p><strong>Địa chỉ:</strong> {{ order.shipping_address }}</p>
+                {% if order.notes %}
+                <p><strong>Ghi chú:</strong> {{ order.notes }}</p>
+                {% endif %}
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fa-solid fa-credit-card text-primary"></i> Thông Tin Thanh Toán</h4>
+                <p><strong>Hình thức:</strong> 
+                    {% if order.payment_method == 'COD' %}
+                    Thanh toán khi nhận hàng (COD)
+                    {% else %}
+                    Chuyển khoản Ngân hàng (VietQR)
+                    {% endif %}
+                </p>
+                <p><strong>Trạng thái thanh toán:</strong> 
+                    {% if order.payment_status == 'PAID' %}
+                    <span class="badge badge-success">Đã thanh toán</span>
+                    {% else %}
+                    <span class="badge badge-warning">Chưa thanh toán</span>
+                    {% endif %}
+                </p>
+                <p><strong>Bảo hành sức khỏe:</strong> 15 ngày toàn diện</p>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="order-items-table-wrap mt-4">
+            <h4><i class="fa-solid fa-box-open text-primary"></i> Chi Tiết Mặt Hàng</h4>
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Mặt hàng</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Tạm tính</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td><strong>{{ item.pet_name }}</strong></td>
+                        <td>{{ item.formatted_unit_price }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td><strong class="text-primary">{{ item.formatted_subtotal }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-right">Tiền hàng:</td>
+                        <td><strong>{{ order.subtotal|vnd }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-right">Phí vận chuyển:</td>
+                        <td><strong>{{ order.shipping_fee|vnd }}</strong></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="3" class="text-right font-bold text-lg">Tổng thanh toán:</td>
+                        <td class="font-bold text-lg text-danger">{{ order.formatted_total }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="tracking-actions mt-4 flex-between">
+            <a href="{{ url_for('pets.list_pets') }}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm
+            </a>
+            <div class="flex-gap">
+                <button type="button" class="btn btn-outline-primary" onclick="window.openAIChat('Tôi muốn hỏi về tiến độ đơn hàng {{ order.order_code }}')">
+                    <i class="fa-solid fa-robot"></i> Hỏi Bác Sĩ AI Về Đơn Hàng
+                </button>
+                <a href="{{ url_for('orders.order_detail', order_code=order.order_code) }}" class="btn btn-primary">
+                    <i class="fa-solid fa-receipt"></i> Xem & In Hóa Đơn
+                </a>
+            </div>
+        </div>
+    </div>
+    {% elif searched %}
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon"><i class="fa-solid fa-box-open fa-3x text-muted"></i></div>
+        <h3>Không tìm thấy đơn hàng</h3>
+        <p class="text-muted">Vui lòng kiểm tra lại mã đơn hàng (Ví dụ: ORD-2026...) hoặc số điện thoại của bạn.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function copyToClipboard(text, successMsg) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+            if (window.showToast) window.showToast(successMsg, 'success');
+            else alert(successMsg);
+        }).catch(err => {
+            fallbackCopy(text, successMsg);
+        });
+    } else {
+        fallbackCopy(text, successMsg);
+    }
+}
+
+function fallbackCopy(text, successMsg) {
+    const input = document.createElement('textarea');
+    input.value = text;
+    document.body.appendChild(input);
+    input.select();
+    document.execCommand('copy');
+    document.body.removeChild(input);
+    if (window.showToast) window.showToast(successMsg, 'success');
+    else alert(successMsg);
+}
+</script>
+{% endblock %}

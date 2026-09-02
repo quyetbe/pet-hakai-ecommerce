@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_edit %}Chỉnh Sửa Sản Phẩm: {{ product.name }} | Admin{% else %}Thêm Sản Phẩm Mới | Admin{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fa-solid {% if is_edit %}fa-pen-to-square{% else %}fa-circle-plus{% endif %}"></i>
+            {% if is_edit %}Chỉnh Sửa Sản Phẩm / Phụ Kiện{% else %}Thêm Sản Phẩm / Phụ Kiện Mới{% endif %}
+        </h1>
+        <p class="page-subtitle">Cập nhật thông tin chi tiết, thương hiệu, hình ảnh, giá bán và tồn kho</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="admin-form-wrap">
+        <div class="admin-form-card">
+            <form action="{% if is_edit %}{{ url_for('admin.edit_product', product_id=product.id) }}{% else %}{{ url_for('admin.create_product') }}{% endif %}" method="POST" enctype="multipart/form-data" id="productForm">
+                
+                <!-- Section 1: Basic Information -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-box-open text-primary"></i> 1. Thông Tin Cơ Bản</h3>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-7 mb-3">
+                            <label for="name" class="form-label required">Tên sản phẩm</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ product.name if product else '' }}" required placeholder="Ví dụ: Thức Ăn Hạt Royal Canin Medium Adult 4kg">
+                        </div>
+                        <div class="form-group col-md-5 mb-3">
+                            <label for="category_id" class="form-label required">Danh mục</label>
+                            <select class="form-control" id="category_id" name="category_id" required>
+                                <option value="">-- Chọn danh mục --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if product and (product.category_id|int == cat.id) %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="brand" class="form-label required">Thương hiệu / Nhà sản xuất</label>
+                            <input type="text" class="form-control" id="brand" name="brand" value="{{ product.brand if product else 'Pet Hakai' }}" required placeholder="Ví dụ: Royal Canin, Ciao, IRIS, SmartHeart...">
+                        </div>
+                        <div class="form-group col-md-3 mb-3">
+                            <label for="price" class="form-label required">Giá bán (VNĐ)</label>
+                            <input type="number" step="1000" class="form-control" id="price" name="price" value="{{ (product.price|int if product.price is defined else '') if product else '' }}" required placeholder="Ví dụ: 350000">
+                        </div>
+                        <div class="form-group col-md-3 mb-3">
+                            <label for="stock_quantity" class="form-label required">Số lượng tồn kho</label>
+                            <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" value="{{ product.stock_quantity if product else 20 }}" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="status" class="form-label required">Trạng thái kinh doanh</label>
+                        <select class="form-control" id="status" name="status" required>
+                            <option value="AVAILABLE" {% if not product or product.status == 'AVAILABLE' %}selected{% endif %}>AVAILABLE (Đang bán trên website)</option>
+                            <option value="SOLD_OUT" {% if product and product.status == 'SOLD_OUT' %}selected{% endif %}>SOLD_OUT (Hết hàng)</option>
+                            <option value="HIDDEN" {% if product and product.status == 'HIDDEN' %}selected{% endif %}>HIDDEN (Tạm ẩn khỏi gian hàng)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 2: Media & Image -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-image text-primary"></i> 2. Hình Ảnh Sản Phẩm</h3>
+
+                    <div class="form-row align-items-start">
+                        <div class="form-group col-md-8">
+                            <div class="mb-3">
+                                <label for="image_url" class="form-label">Đường dẫn ảnh Online (URL)</label>
+                                <input type="url" class="form-control" id="image_url" name="image_url" value="{{ product.image_url if product else '' }}" placeholder="https://images.unsplash.com/... hoặc link ảnh bất kỳ">
+                                <small class="text-muted">Nhập URL trực tiếp hoặc tải file ảnh từ máy tính bên dưới.</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="image_file" class="form-label">Tải tệp ảnh từ máy tính (PNG, JPG, WEBP)</label>
+                                <input type="file" class="form-control" id="image_file" name="image_file" accept="image/*">
+                            </div>
+                        </div>
+
+                        <div class="form-group col-md-4 text-center">
+                            <label class="form-label">Xem trước hình ảnh</label>
+                            <div class="image-preview-container">
+                                <div class="preview-box" id="previewBox">
+                                    <img id="imgPreview" src="{{ (product.image_url if product and product.image_url else url_for('static', filename='images/placeholder.jpg')) }}" alt="Preview">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Description -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-align-left text-primary"></i> 3. Mô Tả Chi Tiết Sản Phẩm</h3>
+
+                    <div class="form-group mb-3">
+                        <label for="description" class="form-label">Mô tả thành phần, công dụng, hướng dẫn sử dụng</label>
+                        <textarea class="form-control" id="description" name="description" rows="5" placeholder="Mô tả công dụng, trọng lượng, nguồn gốc xuất xứ, phù hợp cho lứa tuổi thú cưng nào...">{{ product.description if product else '' }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions flex-between pt-3">
+                    <a href="{{ url_for('admin.list_products') }}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid {% if is_edit %}fa-floppy-disk{% else %}fa-plus{% endif %}"></i>
+                        {% if is_edit %}Lưu Thay Đổi{% else %}Đăng Sản Phẩm Mới{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const urlInput = document.getElementById('image_url');
+    const fileInput = document.getElementById('image_file');
+    const imgPreview = document.getElementById('imgPreview');
+
+    if (urlInput) {
+        urlInput.addEventListener('input', function() {
+            if (this.value.trim().length > 5) {
+                imgPreview.src = this.value.trim();
+            }
+        });
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    imgPreview.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

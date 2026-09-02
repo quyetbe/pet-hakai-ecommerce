@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ Sơ Của Tôi - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title"><i class="fa-solid fa-id-card"></i> Tài Khoản Của Tôi</h1>
+        <p class="page-subtitle">Thông tin cá nhân và quản lý tài khoản Pet Hakai</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="profile-layout">
+        <div class="profile-card">
+            <div class="profile-avatar text-center">
+                <i class="fa-solid fa-circle-user fa-5x text-primary"></i>
+                <h3 class="mt-3">{{ user.full_name }}</h3>
+                <span class="badge badge-info">{{ user.role }}</span>
+            </div>
+
+            <div class="profile-details-list mt-4">
+                <div class="profile-item">
+                    <span class="item-label"><i class="fa-solid fa-user"></i> Tên đăng nhập:</span>
+                    <strong>{{ user.username }}</strong>
+                </div>
+                <div class="profile-item">
+                    <span class="item-label"><i class="fa-solid fa-envelope"></i> Email:</span>
+                    <strong>{{ user.email }}</strong>
+                </div>
+                <div class="profile-item">
+                    <span class="item-label"><i class="fa-solid fa-phone"></i> Số điện thoại:</span>
+                    <strong>{{ user.phone or 'Chưa cập nhật' }}</strong>
+                </div>
+                <div class="profile-item">
+                    <span class="item-label"><i class="fa-solid fa-location-dot"></i> Địa chỉ mặc định:</span>
+                    <strong>{{ user.address or 'Chưa cập nhật' }}</strong>
+                </div>
+                <div class="profile-item">
+                    <span class="item-label"><i class="fa-solid fa-calendar"></i> Ngày tham gia:</span>
+                    <strong>{{ user.created_at.strftime('%d/%m/%Y') if user.created_at else 'N/A' }}</strong>
+                </div>
+            </div>
+
+            <div class="profile-actions mt-4 text-center">
+                <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline-primary">
+                    <i class="fa-solid fa-receipt"></i> Xem Đơn Hàng Đã Mua
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

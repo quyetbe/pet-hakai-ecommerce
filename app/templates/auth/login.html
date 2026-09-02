@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng Nhập Tài Khoản - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header text-center">
+            <div class="auth-icon"><i class="fa-solid fa-paw"></i></div>
+            <h2>Đăng Nhập</h2>
+            <p>Chào mừng bạn trở lại với thiên đường thú cưng Pet Hakai</p>
+        </div>
+
+        {% if next_url and 'checkout' in next_url %}
+        <div class="alert alert-info text-sm mb-3">
+            <i class="fa-solid fa-basket-shopping"></i> Vui lòng đăng nhập để tiếp tục đặt hàng và kích hoạt bảo hành sức khỏe 15 ngày cho bé.
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('auth.login', next=next_url or request.args.get('next', '')) }}" method="POST" class="auth-form">
+            <input type="hidden" name="next" value="{{ next_url or request.args.get('next', '') }}">
+
+            <div class="form-group mb-3">
+                <label for="identifier" class="form-label"><i class="fa-solid fa-user"></i> Tên đăng nhập hoặc Email</label>
+                <input type="text" id="identifier" name="identifier" class="form-control" value="{{ identifier or '' }}" required autofocus placeholder="Nhập username hoặc email">
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="password" class="form-label"><i class="fa-solid fa-lock"></i> Mật khẩu</label>
+                <input type="password" id="password" name="password" class="form-control" required placeholder="Nhập mật khẩu">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
+                <i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập
+            </button>
+        </form>
+
+        <div class="auth-footer text-center mt-4">
+            <p>Chưa có tài khoản? <a href="{{ url_for('auth.register', next=next_url or request.args.get('next', '')) }}" class="font-bold text-primary">Đăng ký ngay</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

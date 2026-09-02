@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Sản Phẩm & Phụ Kiện Cho Thú Cưng - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title"><i class="fa-solid fa-bone"></i> Sản Phẩm & Phụ Kiện Cho Thú Cưng</h1>
+        <p class="page-subtitle">Thức ăn dinh dưỡng, cát vệ sinh, pate cao cấp, đồ chơi, lồng chuồng và sữa tắm thú y chính hãng</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="shop-layout">
+        <!-- Sidebar Filter -->
+        <aside class="shop-sidebar">
+            <form action="{{ url_for('products.list_products') }}" method="GET" id="productFilterForm">
+                <!-- Search Box -->
+                <div class="filter-card">
+                    <h3 class="filter-title"><i class="fa-solid fa-magnifying-glass"></i> Tìm Kiếm</h3>
+                    <div class="search-input-wrap">
+                        <input type="text" name="q" class="form-control" placeholder="Tên sản phẩm, thương hiệu..." value="{{ query or '' }}">
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="filter-card">
+                    <h3 class="filter-title"><i class="fa-solid fa-layer-group"></i> Danh Mục Phụ Kiện</h3>
+                    <ul class="filter-category-list">
+                        <li>
+                            <a href="{{ url_for('products.list_products') }}" class="{% if not category_id %}active{% endif %}">
+                                Tất cả sản phẩm
+                            </a>
+                        </li>
+                        {% for cat in categories %}
+                        <li>
+                            <a href="{{ url_for('products.category_view', slug=cat.slug) }}" class="{% if category_id == cat.id %}active{% endif %}">
+                                <i class="fa-solid {{ cat.icon }}"></i> {{ cat.name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Price Range Filter -->
+                <div class="filter-card">
+                    <h3 class="filter-title"><i class="fa-solid fa-filter-dollar"></i> Khoảng Giá (VNĐ)</h3>
+                    <div class="price-inputs">
+                        <input type="number" name="min_price" class="form-control" placeholder="Từ" value="{{ min_price or '' }}">
+                        <span class="range-dash">-</span>
+                        <input type="number" name="max_price" class="form-control" placeholder="Đến" value="{{ max_price or '' }}">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fa-solid fa-sliders"></i> Áp dụng bộ lọc
+                    </button>
+                    {% if query or category_id or min_price or max_price %}
+                    <a href="{{ url_for('products.list_products') }}" class="btn btn-outline-secondary btn-block mt-2">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại bộ lọc
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </aside>
+
+        <!-- Products Grid Area -->
+        <main class="shop-content">
+            <!-- Toolbar -->
+            <div class="shop-toolbar flex-between mb-4">
+                <div class="results-count">
+                    Hiển thị <strong>{{ pagination.total }}</strong> sản phẩm
+                    {% if selected_category %} thuộc danh mục <strong>{{ selected_category.name }}</strong>{% endif %}
+                </div>
+
+                <div class="sort-select-wrap">
+                    <label for="sortBySelect" class="text-sm text-muted mr-2">Sắp xếp:</label>
+                    <select id="sortBySelect" class="form-control form-control-sm" onchange="applySort(this.value)">
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Mới nhất</option>
+                        <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Giá tăng dần</option>
+                        <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Giá giảm dần</option>
+                        <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Cũ nhất</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            {% if products %}
+            <div class="pets-grid">
+                {% for prod in products %}
+                <div class="pet-card product-item-card">
+                    <div class="pet-card-media">
+                        <a href="{{ url_for('products.product_detail', product_id=prod.id) }}">
+                            <img src="{{ prod.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ prod.name }}" loading="lazy">
+                        </a>
+                        <span class="badge badge-category">{{ prod.category.name if prod.category else 'Phụ kiện' }}</span>
+                        {% if prod.brand %}
+                        <span class="badge badge-health"><i class="fa-solid fa-tag"></i> {{ prod.brand }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="pet-card-body">
+                        <div class="pet-card-meta">
+                            <span class="pet-breed"><i class="fa-solid fa-circle-check text-success"></i> Chính hãng</span>
+                            <span class="pet-age"><i class="fa-solid fa-box"></i> Còn {{ prod.stock_quantity }} món</span>
+                        </div>
+
+                        <h3 class="pet-title">
+                            <a href="{{ url_for('products.product_detail', product_id=prod.id) }}">{{ prod.name }}</a>
+                        </h3>
+
+                        <p class="text-sm text-muted mb-2 line-clamp-2">{{ prod.description[:90] }}...</p>
+
+                        <div class="pet-card-footer">
+                            <div class="pet-price">
+                                <span class="price-label">Giá bán:</span>
+                                <span class="price-val">{{ prod.formatted_price }}</span>
+                            </div>
+
+                            <div class="pet-card-actions">
+                                <a href="{{ url_for('products.product_detail', product_id=prod.id) }}" class="btn btn-sm btn-outline-secondary" title="Xem chi tiết">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-primary add-product-cart-btn" data-product-id="{{ prod.id }}" title="Thêm vào giỏ hàng">
+                                    <i class="fa-solid fa-cart-plus"></i> Mua ngay
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+            <nav class="pagination-wrap">
+                <ul class="pagination">
+                    {% if pagination.has_prev %}
+                    <li><a href="{{ url_for('products.list_products', page=pagination.prev_num, q=query, category_id=category_id, min_price=min_price, max_price=max_price, sort_by=sort_by) }}">&laquo; Trước</a></li>
+                    {% endif %}
+
+                    {% for p in range(1, pagination.pages + 1) %}
+                    <li class="{% if p == pagination.page %}active{% endif %}">
+                        <a href="{{ url_for('products.list_products', page=p, q=query, category_id=category_id, min_price=min_price, max_price=max_price, sort_by=sort_by) }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if pagination.has_next %}
+                    <li><a href="{{ url_for('products.list_products', page=pagination.next_num, q=query, category_id=category_id, min_price=min_price, max_price=max_price, sort_by=sort_by) }}">Sau &raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="empty-state text-center py-5">
+                <div class="empty-icon"><i class="fa-solid fa-box-open fa-3x text-muted"></i></div>
+                <h3>Không tìm thấy sản phẩm phù hợp</h3>
+                <p class="text-muted">Vui lòng thử tìm kiếm với từ khóa khác hoặc điều chỉnh lại bộ lọc giá.</p>
+                <a href="{{ url_for('products.list_products') }}" class="btn btn-primary mt-3">Xem tất cả sản phẩm</a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script>
+function applySort(sortBy) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort_by', sortBy);
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+// Add Product to Cart AJAX
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.add-product-cart-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const productId = btn.dataset.productId;
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                const resp = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_id: parseInt(productId), quantity: 1, item_type: 'product' })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    if (window.showToast) window.showToast(data.message, 'success');
+                    const badge = document.getElementById('cartBadgeCount');
+                    if (badge && data.cart) badge.textContent = data.cart.total_items;
+                } else {
+                    if (window.showToast) window.showToast(data.message, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Mua ngay';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pet.name }} ({{ pet.breed }}) - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs-bar">
+    <div class="container">
+        <ul class="breadcrumbs">
+            <li><a href="{{ url_for('main.index') }}"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+            <li><i class="fa-solid fa-chevron-right"></i></li>
+            <li><a href="{{ url_for('pets.list_pets') }}">Thú cưng</a></li>
+            {% if pet.category %}
+            <li><i class="fa-solid fa-chevron-right"></i></li>
+            <li><a href="{{ url_for('pets.category_view', slug=pet.category.slug) }}">{{ pet.category.name }}</a></li>
+            {% endif %}
+            <li><i class="fa-solid fa-chevron-right"></i></li>
+            <li class="active">{{ pet.name }}</li>
+        </ul>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="product-detail-grid">
+        <!-- Media Column -->
+        <div class="product-media-col">
+            <div class="main-image-wrap">
+                <img src="{{ pet.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ pet.name }}" class="main-product-img" id="mainPetImg">
+                {% if pet.is_available %}
+                <span class="badge-float badge-success"><i class="fa-solid fa-circle-check"></i> Sẵn sàng đón về</span>
+                {% else %}
+                <span class="badge-float badge-danger"><i class="fa-solid fa-ban"></i> Đã hết hàng</span>
+                {% endif %}
+            </div>
+            
+            <div class="health-assurance-card mt-4">
+                <h4><i class="fa-solid fa-shield-heart text-danger"></i> Cam Kết Y Tế & Sức Khỏe</h4>
+                <ul class="assurance-list">
+                    <li><i class="fa-solid fa-check text-success"></i> Đã kiểm tra sức khỏe tổng quát trước khi bàn giao</li>
+                    <li><i class="fa-solid fa-check text-success"></i> Tẩy giun định kỳ & cấp sổ tiêm chủng chính hãng</li>
+                    <li><i class="fa-solid fa-check text-success"></i> Bảo hành 1 đổi 1 trong 15 ngày đối với bệnh truyền nhiễm</li>
+                    <li><i class="fa-solid fa-check text-success"></i> Hỗ trợ bác sĩ thú y tư vấn online trọn đời</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Info Column -->
+        <div class="product-info-col">
+            <span class="category-pill">{{ pet.category.name if pet.category else 'Thú cưng' }}</span>
+            <h1 class="product-title">{{ pet.name }}</h1>
+            <p class="product-breed-text">Giống loài: <strong>{{ pet.breed }}</strong></p>
+
+            <div class="product-price-box">
+                <div class="price-main">{{ pet.formatted_price }}</div>
+                <div class="price-note">Đã bao gồm chi phí kiểm tra sức khỏe và sổ theo dõi tiêm chủng</div>
+            </div>
+
+            <!-- Pet Specs Grid -->
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <span class="spec-label"><i class="fa-solid fa-venus-mars"></i> Giới tính</span>
+                    <strong class="spec-val">
+                        {% if pet.gender == 'MALE' %}Đực (Male){% else %}Cái (Female){% endif %}
+                    </strong>
+                </div>
+                <div class="spec-card">
+                    <span class="spec-label"><i class="fa-solid fa-cake-candles"></i> Tuổi</span>
+                    <strong class="spec-val">{{ pet.age_months }} tháng tuổi</strong>
+                </div>
+                <div class="spec-card">
+                    <span class="spec-label"><i class="fa-solid fa-syringe"></i> Tiêm phòng</span>
+                    <strong class="spec-val text-success">
+                        {% if pet.is_vaccinated %}Đầy đủ sổ tiêm{% else %}Chưa tiêm{% endif %}
+                    </strong>
+                </div>
+                <div class="spec-card">
+                    <span class="spec-label"><i class="fa-solid fa-warehouse"></i> Tồn kho</span>
+                    <strong class="spec-val">{{ pet.stock_quantity }} bé có sẵn</strong>
+                </div>
+            </div>
+
+            <!-- Health Status Banner -->
+            <div class="health-status-box mt-4">
+                <strong><i class="fa-solid fa-notes-medical text-primary"></i> Tình trạng sức khỏe hiện tại:</strong>
+                <p>{{ pet.health_status or 'Khỏe mạnh, lanh lợi, ăn hạt tốt.' }}</p>
+            </div>
+
+            <!-- Add to Cart Form -->
+            {% if pet.is_available %}
+            <form action="{{ url_for('cart.add_to_cart') }}" method="POST" class="add-cart-form mt-4">
+                <input type="hidden" name="pet_id" value="{{ pet.id }}">
+                <div class="quantity-control-group">
+                    <label for="qtyInput">Số lượng đón:</label>
+                    <div class="qty-stepper">
+                        <button type="button" class="btn-qty" onclick="decrementDetailQty()">-</button>
+                        <input type="number" id="qtyInput" name="quantity" value="1" min="1" max="{{ pet.stock_quantity }}" readonly>
+                        <button type="button" class="btn-qty" onclick="incrementDetailQty({{ pet.stock_quantity }})">+</button>
+                    </div>
+                </div>
+
+                <div class="detail-actions mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i class="fa-solid fa-basket-shopping"></i> Thêm Vào Giỏ & Đón Bé Về
+                    </button>
+                    
+                    <button type="button" class="btn btn-outline-info btn-lg btn-block mt-2" onclick="window.openAIChat('Tôi cần tư vấn chi tiết về bé {{ pet.name }}, giống {{ pet.breed }}, độ tuổi {{ pet.age_months }} tháng')">
+                        <i class="fa-solid fa-robot"></i> Hỏi Bác Sĩ AI Về Bé Này
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-warning mt-4">
+                <i class="fa-solid fa-triangle-exclamation"></i> Bé thú cưng này hiện đã có chủ đón hoặc tạm hết hàng. Bạn có thể nhờ Bác Sĩ AI gợi ý bé tương tự!
+            </div>
+            <button type="button" class="btn btn-outline-info btn-block" onclick="window.openAIChat('Gợi ý cho tôi các bé tương tự như {{ pet.name }} ({{ pet.breed }})')">
+                <i class="fa-solid fa-robot"></i> Gợi ý thú cưng tương tự qua AI
+            </button>
+            {% endif %}
+
+            <!-- Description -->
+            <div class="product-description-tab mt-5">
+                <h3><i class="fa-solid fa-align-left"></i> Mô tả chi tiết</h3>
+                <div class="desc-content">
+                    <p>{{ pet.description or 'Bé thú cưng được chăm sóc theo quy chuẩn chuồng trại sạch sẽ, dinh dưỡng cao cấp, tắm rửa và chải lông định kỳ.' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Pets -->
+    {% if related_pets %}
+    <div class="related-section mt-5 pt-5 border-top">
+        <h2 class="section-title mb-4">Các Bé Cùng Danh Mục</h2>
+        <div class="pets-grid">
+            {% for r_pet in related_pets %}
+            <div class="pet-card">
+                <div class="pet-card-media">
+                    <a href="{{ url_for('pets.pet_detail', pet_id=r_pet.id) }}">
+                        <img src="{{ r_pet.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ r_pet.name }}">
+                    </a>
+                </div>
+                <div class="pet-card-body">
+                    <h4 class="pet-title"><a href="{{ url_for('pets.pet_detail', pet_id=r_pet.id) }}">{{ r_pet.name }}</a></h4>
+                    <span class="pet-price">{{ r_pet.formatted_price }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function incrementDetailQty(maxQty) {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value) || 1;
+    if (val < maxQty) {
+        input.value = val + 1;
+    }
+}
+function decrementDetailQty() {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value) || 1;
+    if (val > 1) {
+        input.value = val - 1;
+    }
+}
+</script>
+{% endblock %}

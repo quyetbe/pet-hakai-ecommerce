@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}Pet Hakai - Hệ Thống Siêu Thị Thú Cưng Thuần Chủng Hàng Đầu{% endblock %}
+
+{% block content %}
+<!-- Dynamic Full-Frame Anime Video Hero Section -->
+<header id="home" class="dynamic-hero-full-frame">
+    <!-- Custom HD Looping Anime Environment Video -->
+    <video
+        autoplay
+        loop
+        muted
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        class="anime-hero-video-bg"
+    >
+        <source src="{{ url_for('static', filename='videos/custom_anime_hero.webm') }}" type="video/webm">
+        <source src="{{ url_for('static', filename='videos/custom_anime_hero.mp4') }}" type="video/mp4">
+    </video>
+
+    <!-- Ambient Radial & Dark Gradient Overlays with Mask -->
+    <div class="anime-hero-overlay"></div>
+
+    <div class="container dynamic-hero-container">
+        <!-- Animated Center Pet Mascot Badge -->
+        <div class="hero-animated-pet-center">
+            <div class="pet-glow-halo"></div>
+            <div class="pet-avatar-circle">
+                <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=320&q=80" alt="Pet Hakai Mascot" class="pet-avatar-image">
+                <div class="pet-badge-paw"><i class="fa-solid fa-paw"></i></div>
+                <div class="pet-sparkle pet-sparkle-1"><i class="fa-solid fa-sparkles"></i></div>
+                <div class="pet-sparkle pet-sparkle-2"><i class="fa-solid fa-heart"></i></div>
+            </div>
+            <div class="floating-pet-tag">
+                <span class="pulse-emerald-dot"></span>
+                <span>Thành viên 4 chân hạnh phúc • Thuần chủng 100%</span>
+            </div>
+        </div>
+
+        <!-- Headline with Gradient & Drop Shadow -->
+        <h1 class="dynamic-hero-title">
+            Đón Người Bạn Nhỏ Về Nhà Với <br />
+            <span class="text-gradient" data-text="Yêu Thương & An Tâm.">
+                Yêu Thương & An Tâm.
+            </span>
+        </h1>
+
+        <p class="dynamic-hero-desc">
+            Pet Hakai cam kết bảo hành sức khỏe 15 ngày, gắn microchip định danh trọn đời, hỗ trợ y tế chuyên sâu và tích hợp trợ lý AI Bác sĩ Thú y tư vấn dinh dưỡng 24/7.
+        </p>
+
+        <!-- Dynamic Action Buttons -->
+        <div class="dynamic-hero-actions">
+            <a href="{{ url_for('pets.list_pets') }}" class="btn-dynamic-brand">
+                <span>Khám phá ngay</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <button type="button" class="btn-dynamic-glass" onclick="window.openAIChat('Tôi muốn tư vấn chọn một bé cún hoặc mèo phù hợp với gia đình')">
+                <i class="fa-solid fa-stethoscope text-primary"></i> Hỏi Bác Sĩ AI 24/7
+            </button>
+        </div>
+
+        <!-- Real-time Stats Grid -->
+        <div class="dynamic-hero-stats">
+            <div class="glass-card stat-card">
+                <span class="stat-num">{{ total_pets or '24' }}+</span>
+                <span class="stat-lbl">Bé thú cưng có sẵn</span>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="stat-num">{{ total_products or '16' }}+</span>
+                <span class="stat-lbl">Phụ kiện & Thức ăn</span>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="stat-num">100%</span>
+                <span class="stat-lbl">Tiêm phòng chuẩn</span>
+            </div>
+            <div class="glass-card stat-card">
+                <span class="stat-num text-amber">4.9/5★</span>
+                <span class="stat-lbl">Đánh giá uy tín</span>
+            </div>
+        </div>
+
+        <!-- Trust Badges Strip -->
+        <div class="hero-trust-strip">
+            <p class="trust-title">Được chứng nhận & kiểm định bởi</p>
+            <div class="trust-logos">
+                <span class="trust-item"><i class="fa-solid fa-shield-cat"></i> Hiệp hội VKA</span>
+                <span class="trust-item"><i class="fa-solid fa-certificate"></i> Tiêu chuẩn WCF</span>
+                <span class="trust-item"><i class="fa-solid fa-microchip"></i> Microchip ISO 11784</span>
+                <span class="trust-item"><i class="fa-solid fa-qrcode"></i> Thanh toán VietQR</span>
+                <span class="trust-item"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Bác Sĩ Gemini</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Categories Showcase Section -->
+<section class="section categories-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-subtitle">Danh mục đa dạng</span>
+            <h2 class="section-title">Bạn Đang Tìm Kiếm Người Bạn Nào?</h2>
+        </div>
+        
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('pets.category_view', slug=cat.slug) }}" class="category-card">
+                <div class="cat-icon-wrap">
+                    {% if cat.image_url %}
+                    <img src="{{ cat.image_url }}" alt="{{ cat.name }}" class="cat-thumb-img">
+                    {% else %}
+                    <i class="fa-solid {{ cat.icon }}"></i>
+                    {% endif %}
+                </div>
+                <h3 class="cat-name">{{ cat.name }}</h3>
+                <p class="cat-desc">{{ cat.description }}</p>
+                <span class="cat-action">Xem danh sách <i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Pets Section -->
+<section class="section featured-pets-section bg-light">
+    <div class="container">
+        <div class="section-header flex-between">
+            <div>
+                <span class="section-subtitle">Gương mặt nổi bật</span>
+                <h2 class="section-title">Những Bé Thú Cưng Đang Chờ Đón Bạn</h2>
+            </div>
+            <a href="{{ url_for('pets.list_pets') }}" class="btn btn-outline-primary">
+                Xem tất cả <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="pets-grid">
+            {% for pet in featured_pets %}
+            <div class="pet-card">
+                <div class="pet-card-media">
+                    <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}">
+                        <img src="{{ pet.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ pet.name }}" loading="lazy">
+                    </a>
+                    <span class="badge badge-category">{{ pet.category.name if pet.category else 'Thú cưng' }}</span>
+                    {% if pet.is_vaccinated %}
+                    <span class="badge badge-health"><i class="fa-solid fa-shield-virus"></i> Đã tiêm</span>
+                    {% endif %}
+                </div>
+
+                <div class="pet-card-body">
+                    <div class="pet-card-meta">
+                        <span class="pet-breed"><i class="fa-solid fa-tag"></i> {{ pet.breed }}</span>
+                        <span class="pet-age"><i class="fa-solid fa-cake-candles"></i> {{ pet.age_months }} tháng tuổi</span>
+                    </div>
+
+                    <h3 class="pet-title">
+                        <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}">{{ pet.name }}</a>
+                    </h3>
+
+                    <div class="pet-info-tags">
+                        <span class="info-tag">
+                            {% if pet.gender == 'MALE' %}
+                            <i class="fa-solid fa-mars text-info"></i> Đực
+                            {% else %}
+                            <i class="fa-solid fa-venus text-danger"></i> Cái
+                            {% endif %}
+                        </span>
+                        <span class="info-tag"><i class="fa-solid fa-box"></i> Còn {{ pet.stock_quantity }} bé</span>
+                    </div>
+
+                    <div class="pet-card-footer">
+                        <div class="pet-price">
+                            <span class="price-label">Giá đón bé:</span>
+                            <span class="price-val">{{ pet.formatted_price }}</span>
+                        </div>
+
+                        <div class="pet-card-actions">
+                            <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}" class="btn btn-sm btn-outline-secondary" title="Xem chi tiết">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-primary add-to-cart-btn" data-pet-id="{{ pet.id }}" title="Thêm vào giỏ hàng">
+                                <i class="fa-solid fa-cart-plus"></i> Đón bé
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>Hiện chưa có thú cưng nào trong danh mục.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- AI Assistant Callout Banner -->
+<section class="section ai-callout-section">
+    <div class="container">
+        <div class="ai-callout-card">
+            <div class="ai-callout-content">
+                <span class="ai-pill"><i class="fa-solid fa-sparkles"></i> Công nghệ AI Đột Phá</span>
+                <h2>Chưa Biết Chọn Bé Thú Cưng Nào Hay Cách Chăm Sóc Đúng?</h2>
+                <p>
+                    Trợ lý ảo thông minh của Pet Hakai được trang bị kiến thức thú y chuyên sâu, sẵn sàng tư vấn khẩu phần ăn, lịch tiêm phòng và lựa chọn thú cưng phù hợp với ngân sách gia đình bạn.
+                </p>
+                <div class="ai-callout-btns">
+                    <button type="button" class="btn btn-light btn-lg" onclick="window.openAIChat('Tư vấn cho tôi các giống chó nhỏ phù hợp nuôi trong nhà phố')">
+                        <i class="fa-solid fa-comments"></i> Trò chuyện ngay với Bác Sĩ AI
+                    </button>
+                </div>
+            </div>
+            <div class="ai-callout-icon">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="section features-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-subtitle">Cam kết từ Pet Hakai</span>
+            <h2 class="section-title">Tại Sao Khách Hàng Tin Tưởng Chúng Tôi?</h2>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-award"></i></div>
+                <h3>100% Thuần Chủng</h3>
+                <p>Nguồn gốc gia phả rõ ràng, kiểm tra nhân giống nghiêm ngặt từ các trại giống uy tín.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-heart-circle-check"></i></div>
+                <h3>Bảo Hành Sức Khỏe 15 Ngày</h3>
+                <p>Bảo hành mọi bệnh truyền nhiễm sau khi về nhà mới, hoàn tiền hoặc đổi bé tương đương.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-van-shuttle"></i></div>
+                <h3>Vận Chuyển An Toàn</h3>
+                <p>Đưa đón tận nơi bằng lồng chuyên dụng, có điều hòa và nhân viên chăm sóc suốt hành trình.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-user-doctor"></i></div>
+                <h3>Đồng Hành Trọn Đời</h3>
+                <p>Hỗ trợ tư vấn dinh dưỡng, huấn luyện và y tế miễn phí trọn đời cho mọi bé thú cưng.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Reviews & Testimonials Section -->
+<section class="section reviews-section" id="reviews-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-subtitle">Đánh giá từ khách hàng</span>
+            <h2 class="section-title">Hơn 5,000+ Khách Hàng Tin Yêu Pet Hakai</h2>
+            <p class="section-desc">Cảm nhận chân thực từ những người bạn đã đón bé cưng về tổ ấm của mình</p>
+        </div>
+
+        <!-- Rating Summary Bar -->
+        <div class="reviews-summary-card">
+            <div class="summary-score">
+                <div class="score-number">{{ review_stats.avg_rating or '4.9' }}</div>
+                <div class="score-stars">
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                </div>
+                <div class="score-sub">Dựa trên <strong>{{ review_stats.total_reviews or '128' }}+</strong> đánh giá xác thực</div>
+            </div>
+
+            <div class="summary-bars">
+                <div class="bar-row">
+                    <span class="bar-label">5 sao</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ review_stats.stars_5_pct or 95 }}%;"></div>
+                    </div>
+                    <span class="bar-pct">{{ review_stats.stars_5_pct or 95 }}%</span>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">4 sao</span>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ review_stats.stars_4_pct or 5 }}%;"></div>
+                    </div>
+                    <span class="bar-pct">{{ review_stats.stars_4_pct or 5 }}%</span>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">3 sao</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 0%;"></div></div>
+                    <span class="bar-pct">0%</span>
+                </div>
+            </div>
+
+            <div class="summary-action">
+                <button type="button" class="btn btn-primary btn-lg" onclick="window.openReviewModal()">
+                    <i class="fa-solid fa-pen-to-square"></i> Viết đánh giá của bạn
+                </button>
+            </div>
+        </div>
+
+        <!-- Reviews Grid -->
+        <div class="reviews-grid" id="reviews-container">
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <img src="{{ review.user_avatar or 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80' }}" alt="{{ review.user_name }}" class="review-avatar">
+                    <div class="review-user-info">
+                        <div class="review-user-name">
+                            {{ review.user_name }}
+                            {% if review.is_verified %}
+                            <span class="verified-buyer-badge" title="Đã mua hàng & kiểm định"><i class="fa-solid fa-circle-check"></i> Đã mua pet</span>
+                            {% endif %}
+                        </div>
+                        <div class="review-pet-tag">
+                            <i class="fa-solid fa-paw"></i> {{ review.pet_name or 'Bé cưng Pet Hakai' }}
+                        </div>
+                    </div>
+                    <div class="review-date">
+                        {{ review.created_at.strftime('%d/%m/%Y') if review.created_at else 'Hôm nay' }}
+                    </div>
+                </div>
+
+                <div class="review-rating">
+                    {% for _ in range(review.rating or 5) %}
+                    <i class="fa-solid fa-star text-warning"></i>
+                    {% endfor %}
+                    {% for _ in range(5 - (review.rating or 5)) %}
+                    <i class="fa-regular fa-star text-muted"></i>
+                    {% endfor %}
+                </div>
+
+                <p class="review-comment">
+                    "{{ review.comment }}"
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Review Submission Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true" style="display: none;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content review-modal-box">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa-solid fa-heart text-danger"></i> Gửi Đánh Giá Của Bạn</h5>
+                <button type="button" class="btn-close" onclick="window.closeReviewModal()" aria-label="Close"></button>
+            </div>
+            <form id="submitReviewForm" onsubmit="window.handleReviewSubmit(event)">
+                <div class="modal-body">
+                    <div class="form-group mb-3 text-center">
+                        <label class="form-label d-block fw-bold">Mức độ hài lòng của bạn</label>
+                        <div class="star-rating-selector" id="starRatingSelector">
+                            <i class="fa-solid fa-star star-opt active" data-rating="1"></i>
+                            <i class="fa-solid fa-star star-opt active" data-rating="2"></i>
+                            <i class="fa-solid fa-star star-opt active" data-rating="3"></i>
+                            <i class="fa-solid fa-star star-opt active" data-rating="4"></i>
+                            <i class="fa-solid fa-star star-opt active" data-rating="5"></i>
+                        </div>
+                        <input type="hidden" name="rating" id="selectedRatingInput" value="5">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-bold">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" name="user_name" class="form-control" placeholder="VD: Nguyễn Văn An" value="{{ session.get('user_name', '') }}" required>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-bold">Bé thú cưng / Phụ kiện đã đón</label>
+                        <input type="text" name="pet_name" class="form-control" placeholder="VD: Corgi Pembroke • Bé Mochi">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-bold">Nội dung đánh giá & Cảm nhận <span class="text-danger">*</span></label>
+                        <textarea name="comment" class="form-control" rows="4" placeholder="Chia sẻ trải nghiệm của bạn khi đón bé và dịch vụ của Pet Hakai..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="window.closeReviewModal()">Đóng</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmitReview">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi đánh giá ngay
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

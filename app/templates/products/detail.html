@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Sản Phẩm Thú Cưng | Pet Hakai{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="breadcrumb-container">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('main.index') }}">Trang chủ</a>
+            <span class="divider">/</span>
+            <a href="{{ url_for('products.list_products') }}">Sản phẩm & Phụ kiện</a>
+            {% if product.category %}
+            <span class="divider">/</span>
+            <a href="{{ url_for('products.category_view', slug=product.category.slug) }}">{{ product.category.name }}</a>
+            {% endif %}
+            <span class="divider">/</span>
+            <span class="current">{{ product.name }}</span>
+        </nav>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="product-detail-grid">
+        <!-- Media Column -->
+        <div class="product-media-col">
+            <div class="main-image-wrap">
+                <img src="{{ product.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ product.name }}" id="mainProductImage" class="main-product-img">
+                <span class="badge badge-category detail-category-badge">{{ product.category.name if product.category else 'Phụ kiện' }}</span>
+                {% if product.brand %}
+                <span class="badge badge-health detail-vaccinated-badge"><i class="fa-solid fa-award"></i> {{ product.brand }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Info & Buy Column -->
+        <div class="product-info-col">
+            <h1 class="product-detail-title">{{ product.name }}</h1>
+
+            <div class="product-meta-row">
+                <span class="meta-item"><i class="fa-solid fa-shield-check text-success"></i> Hàng chính hãng 100%</span>
+                <span class="meta-item"><i class="fa-solid fa-box text-primary"></i> Tình trạng: <strong>{% if product.is_available %}Còn {{ product.stock_quantity }} sản phẩm{% else %}Tạm hết hàng{% endif %}</strong></span>
+            </div>
+
+            <!-- Price Box -->
+            <div class="product-price-box my-4">
+                <div class="price-main">
+                    <span class="price-amount">{{ product.formatted_price }}</span>
+                    <span class="price-badge-vat">Đã bao gồm VAT</span>
+                </div>
+            </div>
+
+            <!-- Short Description -->
+            <div class="product-summary mb-4">
+                <p>{{ product.description }}</p>
+            </div>
+
+            <!-- Add To Cart Form -->
+            {% if product.is_available %}
+            <form action="{{ url_for('cart.add_to_cart') }}" method="POST" class="add-cart-form mb-4" id="detailAddToCartForm">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <input type="hidden" name="item_type" value="product">
+
+                <div class="qty-and-actions">
+                    <div class="qty-picker">
+                        <label for="detailQty">Số lượng:</label>
+                        <div class="qty-stepper">
+                            <button type="button" class="stepper-btn" onclick="adjustDetailQty(-1)">-</button>
+                            <input type="number" id="detailQty" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" class="stepper-input">
+                            <button type="button" class="stepper-btn" onclick="adjustDetailQty(1)">+</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg flex-1" id="detailAddBtn">
+                        <i class="fa-solid fa-cart-plus"></i> Thêm Vào Giỏ Hàng
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <div class="sold-out-alert mb-4">
+                <i class="fa-solid fa-circle-exclamation text-warning"></i> Sản phẩm này hiện đang tạm hết hàng. Quý khách vui lòng liên hệ hotline 0862.140.010 để đặt trước.
+            </div>
+            {% endif %}
+
+            <!-- Trust Badges -->
+            <div class="trust-guarantees-card">
+                <div class="guarantee-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <div>
+                        <strong>Miễn phí vận chuyển</strong>
+                        <p>Cho đơn hàng từ 5.000.000₫</p>
+                    </div>
+                </div>
+                <div class="guarantee-item">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <div>
+                        <strong>Đổi trả 7 ngày</strong>
+                        <p>Nếu sản phẩm lỗi do nhà sản xuất</p>
+                    </div>
+                </div>
+                <div class="guarantee-item">
+                    <i class="fa-solid fa-stethoscope"></i>
+                    <div>
+                        <strong>Bác Sĩ AI tư vấn</strong>
+                        <p>Hỗ trợ cách dùng & dinh dưỡng 24/7</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="related-pets-section mt-5 pt-5 border-top">
+        <div class="section-header flex-between">
+            <h2 class="section-title">Sản Phẩm Cùng Danh Mục</h2>
+            <a href="{{ url_for('products.list_products', category_id=product.category_id) }}" class="btn btn-outline-primary btn-sm">Xem tất cả</a>
+        </div>
+
+        <div class="pets-grid mt-4">
+            {% for rel in related_products %}
+            <div class="pet-card product-item-card">
+                <div class="pet-card-media">
+                    <a href="{{ url_for('products.product_detail', product_id=rel.id) }}">
+                        <img src="{{ rel.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ rel.name }}" loading="lazy">
+                    </a>
+                    <span class="badge badge-category">{{ rel.category.name if rel.category else 'Phụ kiện' }}</span>
+                </div>
+                <div class="pet-card-body">
+                    <h3 class="pet-title">
+                        <a href="{{ url_for('products.product_detail', product_id=rel.id) }}">{{ rel.name }}</a>
+                    </h3>
+                    <div class="pet-card-footer">
+                        <div class="pet-price">
+                            <span class="price-val">{{ rel.formatted_price }}</span>
+                        </div>
+                        <a href="{{ url_for('products.product_detail', product_id=rel.id) }}" class="btn btn-sm btn-outline-secondary">
+                            Chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function adjustDetailQty(delta) {
+    const input = document.getElementById('detailQty');
+    let val = parseInt(input.value) || 1;
+    val += delta;
+    if (val < 1) val = 1;
+    const max = parseInt(input.max) || 999;
+    if (val > max) val = max;
+    input.value = val;
+}
+</script>
+{% endblock %}

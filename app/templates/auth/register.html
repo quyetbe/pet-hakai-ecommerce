@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng Ký Tài Khoản - Pet Hakai{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header text-center">
+            <div class="auth-icon"><i class="fa-solid fa-user-plus"></i></div>
+            <h2>Đăng Ký Tài Khoản</h2>
+            <p>Tham gia cộng đồng yêu thú cưng và nhận bảo hành 15 ngày toàn diện</p>
+        </div>
+
+        {% if next_url and 'checkout' in next_url %}
+        <div class="alert alert-info text-sm mb-3">
+            <i class="fa-solid fa-cart-shopping"></i> Tạo tài khoản nhanh để hoàn tất đơn hàng và lưu lịch sử mua sắm của bạn.
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('auth.register', next=next_url or request.args.get('next', '')) }}" method="POST" class="auth-form">
+            <input type="hidden" name="next" value="{{ next_url or request.args.get('next', '') }}">
+
+            <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label for="username" class="form-label required">Tên đăng nhập</label>
+                    <input type="text" id="username" name="username" class="form-control" value="{{ username or '' }}" required placeholder="3-30 ký tự (chữ, số, _)">
+                </div>
+                <div class="form-group col-md-6 mb-3">
+                    <label for="full_name" class="form-label required">Họ và tên</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" value="{{ full_name or '' }}" required placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="email" class="form-label required">Địa chỉ Email</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ email or '' }}" required placeholder="email@example.com">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label for="password" class="form-label required">Mật khẩu</label>
+                    <input type="password" id="password" name="password" class="form-control" required placeholder="Tối thiểu 6 ký tự">
+                </div>
+                <div class="form-group col-md-6 mb-3">
+                    <label for="confirm_password" class="form-label required">Xác nhận mật khẩu</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" required placeholder="Nhập lại mật khẩu">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label for="phone" class="form-label">Số điện thoại nhận hàng</label>
+                    <input type="tel" id="phone" name="phone" class="form-control" value="{{ phone or '' }}" placeholder="0987654321">
+                </div>
+                <div class="form-group col-md-6 mb-3">
+                    <label for="address" class="form-label">Địa chỉ giao hàng</label>
+                    <input type="text" id="address" name="address" class="form-control" value="{{ address or '' }}" placeholder="Quận/Huyện, Tỉnh/TP">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
+                <i class="fa-solid fa-user-check"></i> Hoàn Tất Đăng Ký & Mua Hàng
+            </button>
+        </form>
+
+        <div class="auth-footer text-center mt-4">
+            <p>Đã có tài khoản? <a href="{{ url_for('auth.login', next=next_url or request.args.get('next', '')) }}" class="font-bold text-primary">Đăng nhập ngay</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

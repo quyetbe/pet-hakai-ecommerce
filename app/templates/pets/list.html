@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if selected_category %}{{ selected_category.name }} - {% endif %}Danh Sách Thú Cưng | Pet Hakai
+{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title">
+            {% if selected_category %}{{ selected_category.name }}{% else %}Tất Cả Thú Cưng{% endif %}
+        </h1>
+        <p class="page-subtitle">Tìm kiếm và lựa chọn người bạn nhỏ thuần chủng, đáng yêu và khỏe mạnh nhất</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="shop-layout">
+        <!-- Filter Sidebar -->
+        <aside class="shop-sidebar">
+            <form action="{{ url_for('pets.list_pets') }}" method="GET" class="filter-card" id="filterForm">
+                <h3 class="filter-title"><i class="fa-solid fa-filter"></i> Bộ Lọc Tìm Kiếm</h3>
+
+                <!-- Category Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Danh mục loài</label>
+                    <div class="filter-radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="category_id" value="" {% if not request.args.get('category_id') and not selected_category %}checked{% endif %} onchange="this.form.submit()">
+                            <span>Tất cả loài</span>
+                        </label>
+                        {% for cat in categories %}
+                        <label class="radio-item">
+                            <input type="radio" name="category_id" value="{{ cat.id }}" {% if (request.args.get('category_id')|int == cat.id) or (selected_category and selected_category.id == cat.id) %}checked{% endif %} onchange="this.form.submit()">
+                            <span>{{ cat.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Gender Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Giới tính</label>
+                    <select name="gender" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tất cả</option>
+                        <option value="MALE" {% if request.args.get('gender') == 'MALE' %}selected{% endif %}>Đực</option>
+                        <option value="FEMALE" {% if request.args.get('gender') == 'FEMALE' %}selected{% endif %}>Cái</option>
+                    </select>
+                </div>
+
+                <!-- Price Range Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Khoảng giá (VNĐ)</label>
+                    <div class="price-inputs">
+                        <input type="number" name="min_price" class="form-control" placeholder="Từ giá" value="{{ request.args.get('min_price', '') }}">
+                        <span>-</span>
+                        <input type="number" name="max_price" class="form-control" placeholder="Đến giá" value="{{ request.args.get('max_price', '') }}">
+                    </div>
+                </div>
+
+                <!-- Sort Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Sắp xếp theo</label>
+                    <select name="sort" class="form-control" onchange="this.form.submit()">
+                        <option value="newest" {% if request.args.get('sort') == 'newest' %}selected{% endif %}>Mới nhất</option>
+                        <option value="price_asc" {% if request.args.get('sort') == 'price_asc' %}selected{% endif %}>Giá: Thấp đến cao</option>
+                        <option value="price_desc" {% if request.args.get('sort') == 'price_desc' %}selected{% endif %}>Giá: Cao đến thấp</option>
+                        <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Cũ nhất</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Áp dụng lọc</button>
+                    <a href="{{ url_for('pets.list_pets') }}" class="btn btn-outline-secondary btn-block mt-2">Đặt lại bộ lọc</a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Main Product Grid Area -->
+        <main class="shop-main">
+            <!-- Results Header -->
+            <div class="shop-results-bar flex-between mb-4">
+                <span class="results-count">Hiển thị <strong>{{ pets|length }}</strong> trên tổng số <strong>{{ pagination.total }}</strong> thú cưng</span>
+                {% if request.args.get('q') %}
+                <span class="search-tag">Từ khóa: "{{ request.args.get('q') }}" <a href="{{ url_for('pets.list_pets') }}">&times;</a></span>
+                {% endif %}
+            </div>
+
+            <!-- Pet Grid -->
+            {% if pets %}
+            <div class="pets-grid">
+                {% for pet in pets %}
+                <div class="pet-card">
+                    <div class="pet-card-media">
+                        <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}">
+                            <img src="{{ pet.image_url or url_for('static', filename='images/placeholder.jpg') }}" alt="{{ pet.name }}" loading="lazy">
+                        </a>
+                        <span class="badge badge-category">{{ pet.category.name if pet.category else 'Thú cưng' }}</span>
+                        {% if pet.is_available %}
+                        <span class="badge badge-health"><i class="fa-solid fa-circle-check"></i> Còn hàng</span>
+                        {% else %}
+                        <span class="badge badge-sold-out"><i class="fa-solid fa-ban"></i> Hết hàng</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="pet-card-body">
+                        <div class="pet-card-meta">
+                            <span class="pet-breed"><i class="fa-solid fa-tag"></i> {{ pet.breed }}</span>
+                            <span class="pet-age"><i class="fa-solid fa-cake-candles"></i> {{ pet.age_months }} tháng tuổi</span>
+                        </div>
+
+                        <h3 class="pet-title">
+                            <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}">{{ pet.name }}</a>
+                        </h3>
+
+                        <div class="pet-info-tags">
+                            <span class="info-tag">
+                                {% if pet.gender == 'MALE' %}
+                                <i class="fa-solid fa-mars text-info"></i> Đực
+                                {% else %}
+                                <i class="fa-solid fa-venus text-danger"></i> Cái
+                                {% endif %}
+                            </span>
+                            <span class="info-tag">
+                                {% if pet.is_vaccinated %}<i class="fa-solid fa-shield-virus text-success"></i> Đã tiêm phòng{% else %}Chưa tiêm{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="pet-card-footer">
+                            <div class="pet-price">
+                                <span class="price-label">Giá đón bé:</span>
+                                <span class="price-val">{{ pet.formatted_price }}</span>
+                            </div>
+
+                            <div class="pet-card-actions">
+                                <a href="{{ url_for('pets.pet_detail', pet_id=pet.id) }}" class="btn btn-sm btn-outline-secondary" title="Xem chi tiết">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                {% if pet.is_available %}
+                                <button type="button" class="btn btn-sm btn-primary add-to-cart-btn" data-pet-id="{{ pet.id }}" title="Thêm vào giỏ">
+                                    <i class="fa-solid fa-cart-plus"></i> Đón bé
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-sm btn-secondary" disabled>Đã hết</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+            <nav class="pagination-wrap">
+                <ul class="pagination">
+                    {% if pagination.has_prev %}
+                    <li><a href="{{ url_for('pets.list_pets', page=pagination.prev_num, category_id=request.args.get('category_id'), q=request.args.get('q'), min_price=request.args.get('min_price'), max_price=request.args.get('max_price'), gender=request.args.get('gender'), sort=request.args.get('sort')) }}">&laquo; Trước</a></li>
+                    {% endif %}
+
+                    {% for p in range(1, pagination.pages + 1) %}
+                    <li class="{% if p == pagination.page %}active{% endif %}">
+                        <a href="{{ url_for('pets.list_pets', page=p, category_id=request.args.get('category_id'), q=request.args.get('q'), min_price=request.args.get('min_price'), max_price=request.args.get('max_price'), gender=request.args.get('gender'), sort=request.args.get('sort')) }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if pagination.has_next %}
+                    <li><a href="{{ url_for('pets.list_pets', page=pagination.next_num, category_id=request.args.get('category_id'), q=request.args.get('q'), min_price=request.args.get('min_price'), max_price=request.args.get('max_price'), gender=request.args.get('gender'), sort=request.args.get('sort')) }}">Sau &raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="empty-state text-center py-5">
+                <div class="empty-icon"><i class="fa-solid fa-paw fa-3x text-muted"></i></div>
+                <h3>Không tìm thấy thú cưng phù hợp</h3>
+                <p class="text-muted">Hãy thử thay đổi điều kiện tìm kiếm hoặc bộ lọc khoảng giá của bạn.</p>
+                <a href="{{ url_for('pets.list_pets') }}" class="btn btn-outline-primary mt-3">Xem tất cả thú cưng</a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_edit %}Chỉnh Sửa Thú Cưng: {{ pet.name }} | Admin{% else %}Thêm Thú Cưng Mới | Admin{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fa-solid {% if is_edit %}fa-pen-to-square{% else %}fa-circle-plus{% endif %}"></i>
+            {% if is_edit %}Chỉnh Sửa Thông Tin Thú Cưng{% else %}Thêm Thú Cưng Mới Vào Cửa Hàng{% endif %}
+        </h1>
+        <p class="page-subtitle">Nhập đầy đủ thông tin, hình ảnh, tình trạng sức khỏe và giá bán</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="admin-form-wrap">
+        <div class="admin-form-card">
+            <form action="{% if is_edit %}{{ url_for('admin.edit_pet', pet_id=pet.id) }}{% else %}{{ url_for('admin.create_pet') }}{% endif %}" method="POST" enctype="multipart/form-data" id="petForm">
+                
+                <!-- Section 1: Basic Information -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-paw text-primary"></i> 1. Thông Tin Cơ Bản</h3>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-7 mb-3">
+                            <label for="name" class="form-label required">Tên thú cưng</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ pet.name if pet else '' }}" required placeholder="Ví dụ: Cún Poodle Tiny Nâu Đỏ">
+                        </div>
+                        <div class="form-group col-md-5 mb-3">
+                            <label for="category_id" class="form-label required">Danh mục</label>
+                            <select class="form-control" id="category_id" name="category_id" required>
+                                <option value="">-- Chọn danh mục --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if pet and (pet.category_id|int == cat.id) %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="breed" class="form-label required">Giống loài</label>
+                            <input type="text" class="form-control" id="breed" name="breed" value="{{ pet.breed if pet else '' }}" required placeholder="Ví dụ: Poodle, Golden Retriever, Ragdoll...">
+                        </div>
+                        <div class="form-group col-md-3 mb-3">
+                            <label for="age_months" class="form-label required">Độ tuổi (Tháng)</label>
+                            <input type="number" class="form-control" id="age_months" name="age_months" value="{{ pet.age_months if pet else 2 }}" min="1" required>
+                        </div>
+                        <div class="form-group col-md-3 mb-3">
+                            <label for="gender" class="form-label required">Giới tính</label>
+                            <select class="form-control" id="gender" name="gender" required>
+                                <option value="MALE" {% if pet and pet.gender == 'MALE' %}selected{% endif %}>Đực (Male)</option>
+                                <option value="FEMALE" {% if pet and pet.gender == 'FEMALE' %}selected{% endif %}>Cái (Female)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Pricing & Stock -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-money-bill-wave text-primary"></i> 2. Giá Bán & Tồn Kho</h3>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4 mb-3">
+                            <label for="price" class="form-label required">Giá bán (VNĐ)</label>
+                            <input type="number" step="1000" class="form-control" id="price" name="price" value="{{ (pet.price|int if pet.price is defined else '') if pet else '' }}" required placeholder="Ví dụ: 4500000">
+                        </div>
+                        <div class="form-group col-md-4 mb-3">
+                            <label for="stock_quantity" class="form-label required">Số lượng trong kho</label>
+                            <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" value="{{ pet.stock_quantity if pet else 1 }}" min="0" required>
+                        </div>
+                        <div class="form-group col-md-4 mb-3">
+                            <label for="status" class="form-label required">Trạng thái bán</label>
+                            <select class="form-control" id="status" name="status" required>
+                                <option value="AVAILABLE" {% if not pet or pet.status == 'AVAILABLE' %}selected{% endif %}>AVAILABLE (Đang bán)</option>
+                                <option value="SOLD_OUT" {% if pet and pet.status == 'SOLD_OUT' %}selected{% endif %}>SOLD_OUT (Hết hàng)</option>
+                                <option value="HIDDEN" {% if pet and pet.status == 'HIDDEN' %}selected{% endif %}>HIDDEN (Tạm ẩn)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Health & Medical Assurance -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-shield-virus text-primary"></i> 3. Y Tế & Sức Khỏe</h3>
+
+                    <div class="form-group mb-3">
+                        <label for="health_status" class="form-label">Tình trạng sức khỏe chi tiết</label>
+                        <input type="text" class="form-control" id="health_status" name="health_status" value="{{ pet.health_status if pet else 'Đã tiêm phòng đầy đủ, sức khỏe tốt, ăn hạt tốt' }}" placeholder="Ghi chú về sức khỏe, ăn uống, thói quen...">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="is_vaccinated" name="is_vaccinated" {% if not pet or pet.is_vaccinated %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label"><strong>Đã tiêm phòng đầy đủ</strong> (Có sổ theo dõi tiêm chủng và tẩy giun định kỳ)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Section 4: Image & Description -->
+                <div class="form-section mb-4">
+                    <h3 class="form-section-title"><i class="fa-solid fa-image text-primary"></i> 4. Hình Ảnh & Mô Tả</h3>
+
+                    <div class="form-row">
+                        <!-- File Upload -->
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="image_file" class="form-label"><i class="fa-solid fa-cloud-arrow-up"></i> Tải ảnh từ máy tính (Khuyên dùng)</label>
+                            <input type="file" class="form-control" id="image_file" name="image_file" accept="image/*" onchange="previewUploadedImage(this)">
+                            <small class="text-muted">Định dạng hỗ trợ: JPG, PNG, WEBP, GIF</small>
+                        </div>
+
+                        <!-- Image URL -->
+                        <div class="form-group col-md-6 mb-3">
+                            <label for="image_url" class="form-label"><i class="fa-solid fa-link"></i> Hoặc Nhập URL hình ảnh trực tiếp</label>
+                            <input type="url" class="form-control" id="image_url" name="image_url" value="{{ pet.image_url if pet else '' }}" placeholder="https://images.unsplash.com/..." onchange="previewUrlImage(this.value)">
+                        </div>
+                    </div>
+
+                    <!-- Image Preview Box -->
+                    <div class="image-preview-container mb-3" id="previewContainer">
+                        <label class="form-label">Xem trước hình ảnh:</label>
+                        <div class="preview-box">
+                            <img id="imagePreview" src="{{ (pet.image_url if pet else '') or url_for('static', filename='images/placeholder.jpg') }}" alt="Pet Preview">
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group mb-3">
+                        <label for="description" class="form-label">Mô tả chi tiết</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" placeholder="Nhập mô tả tính cách, nguồn gốc, chế độ ăn, gia phả bố mẹ...">{{ pet.description if pet else '' }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-actions flex-between pt-3 border-top">
+                    <a href="{{ url_for('admin.list_pets') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fa-solid fa-arrow-left"></i> Quay Lại
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-check-circle"></i> {% if is_edit %}Lưu Thay Đổi{% else %}Tạo Mới Thú Cưng{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewUploadedImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('imagePreview').src = e.target.result;
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function previewUrlImage(url) {
+    if (url && url.trim()) {
+        document.getElementById('imagePreview').src = url.trim();
+    }
+}
+</script>
+{% endblock %}
