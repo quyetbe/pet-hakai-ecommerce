@@ -421,15 +421,11 @@ NGUYÊN TẮC TƯ VẤN BÁN HÀNG:
 
         configured_model = configured_model.strip() if configured_model else "gemini-2.5-flash-lite"
 
-        # Model fallback chain tailored for lowest latency
+        # Ultra-fast model candidates (flash-lite models for instant response)
         model_candidates = [
             configured_model,
             "gemini-2.5-flash-lite",
             "gemini-2.0-flash-lite",
-            "gemini-2.0-flash-lite-preview-02-05",
-            "gemini-1.5-flash-8b",
-            "gemini-2.0-flash",
-            "gemini-1.5-flash",
         ]
         unique_models = []
         for m in model_candidates:

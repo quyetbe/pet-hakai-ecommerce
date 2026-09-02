@@ -2601,6 +2601,12 @@ ul {
     gap: 6px;
     overflow-x: auto;
     white-space: nowrap;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.chat-chips::-webkit-scrollbar {
+    display: none;
 }
 
 .chip-btn {
@@ -2612,6 +2618,7 @@ ul {
     font-weight: 600;
     cursor: pointer;
     transition: var(--transition);
+    flex-shrink: 0;
 }
 
 .chip-btn:hover {
@@ -2629,6 +2636,22 @@ ul {
     flex-direction: column;
     gap: 14px;
     background-color: #f8fafc;
+    scroll-behavior: smooth;
+}
+
+.reveal-top-down {
+    animation: revealFromTop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes revealFromTop {
+    0% {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .message {

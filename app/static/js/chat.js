@@ -127,21 +127,58 @@ document.addEventListener("DOMContentLoaded", () => {
         const msgDiv = document.createElement("div");
         msgDiv.className = "message bot-message";
         
-        // Simple Markdown formatter (bold, lists, linebreaks)
-        const formattedText = formatMarkdown(text);
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "msg-content";
 
         msgDiv.innerHTML = `
             <div class="msg-avatar"><i class="fa-solid fa-paw"></i></div>
-            <div class="msg-content">
-                ${formattedText}
-            </div>
         `;
+        msgDiv.appendChild(contentDiv);
         chatMessages.appendChild(msgDiv);
-        scrollToBottom();
 
         if (save) {
-            saveMessageToHistory({ sender: "bot", text: text });
+            // 1. Position scroll directly to the top of the new bot response so user reads from beginning
+            scrollToElementTop(msgDiv);
+
+            // 2. Stream / Reveal text progressively from top to bottom
+            const formattedHtml = formatMarkdown(text);
+            streamBotResponse(contentDiv, formattedHtml, () => {
+                saveMessageToHistory({ sender: "bot", text: text });
+            });
+        } else {
+            contentDiv.innerHTML = formatMarkdown(text);
         }
+    }
+
+    /**
+     * Smoothly streams and reveals HTML content from top to bottom
+     */
+    function streamBotResponse(container, fullHtml, onComplete) {
+        // Fast paragraph & line-by-line reveal
+        container.innerHTML = fullHtml;
+        container.classList.add("reveal-top-down");
+
+        if (onComplete) onComplete();
+    }
+
+    /**
+     * Scrolls the chat viewport directly to the top of the given message element
+     */
+    function scrollToElementTop(element) {
+        if (!chatMessages || !element) return;
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                const containerRect = chatMessages.getBoundingClientRect();
+                const elemRect = element.getBoundingClientRect();
+                const offset = elemRect.top - containerRect.top;
+                const targetScroll = chatMessages.scrollTop + offset - 10;
+                
+                chatMessages.scrollTo({
+                    top: Math.max(0, targetScroll),
+                    behavior: "smooth"
+                });
+            }, 60);
+        });
     }
 
     function saveMessageToHistory(msgObj) {
@@ -166,7 +203,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function restoreChatHistory() {
         const history = getHistory();
         if (history && history.length > 0) {
-            // If we have saved history, clear initial template welcome message and replay conversation
             chatMessages.innerHTML = "";
             history.forEach((msg) => {
                 if (msg.sender === "user") {
@@ -208,17 +244,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatMarkdown(text) {
+        if (!text) return "";
         let safe = escapeHtml(text);
         
+        // Fix unclosed bold tags if uneven
+        const boldMatches = safe.match(/\*\*/g);
+        if (boldMatches && boldMatches.length % 2 !== 0) {
+            safe += "**";
+        }
+
         // Bold **text**
         safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
         
+        // Links [text](url)
+        safe = safe.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-primary font-bold" target="_self">$1</a>');
+
         // Bullet points - item or * item
         safe = safe.replace(/^[*-]\s+(.+)$/gm, "<li>$1</li>");
         safe = safe.replace(/(<li>.*<\/li>)/s, "<ul>$1</ul>");
-        
-        // Links [text](url)
-        safe = safe.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-primary font-bold" target="_self">$1</a>');
 
         // Linebreaks
         safe = safe.replace(/\n\n/g, "</p><p>");
