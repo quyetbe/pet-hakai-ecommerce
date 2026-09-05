@@ -117,7 +117,7 @@ python seed.py
 ```bash
 python run.py
 ```
-👉 Truy cập website tại: **http://127.0.0.1:5000**
+👉 Truy cập website tại: **http://127.0.0.1:5001** (Hoặc http://localhost:5001 - Cổng riêng biệt, không trùng với BTL_TTNT port 5000)
 
 ---
 

@@ -40,9 +40,13 @@ class Config:
         "pool_pre_ping": True,
     }
     
-    # Session Configuration
+    # Session Configuration - Isolate cookie name from BTL_TTNT and other localhost apps
+    SESSION_COOKIE_NAME = "pethakai_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    
+    # Server Port (Default 5001 to prevent clash with BTL_TTNT port 5000)
+    PORT = int(os.getenv("PORT", "5001"))
     
     # Google Gemini Ultra-Fast Flash-Lite API
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
