@@ -92,7 +92,7 @@ File `.env` đã được tạo sẵn trong thư mục gốc. Cấu hình mặc 
 FLASK_APP=run.py
 FLASK_ENV=development
 FLASK_DEBUG=1
-SECRET_KEY=pet-haven-secure-secret-key-3.7-flash-2026
+SECRET_KEY=pet-hakai-secure-secret-key-2026
 
 # MySQL Database (XAMPP localhost)
 DB_HOST=127.0.0.1

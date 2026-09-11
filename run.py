@@ -11,11 +11,11 @@ env_name = os.getenv("FLASK_ENV", "development")
 app = create_app(env_name)
 
 if __name__ == "__main__":
-    port = int(os.getenv("PORT", 5000))
+    port = int(os.getenv("PORT", 5001))
     debug = os.getenv("FLASK_DEBUG", "1") == "1"
     
     print("\n=======================================================")
-    print(" 🐾 PET HAVEN - WEBSITE E-COMMERCE BÁN THÚ CƯNG 🐾 ")
+    print(" 🐾 PET HAKAI - WEBSITE E-COMMERCE BÁN THÚ CƯNG 🐾 ")
     print("=======================================================")
     print(f" * Server running on: http://127.0.0.1:{port}")
     print(" * AI Chatbot endpoint: http://127.0.0.1:{port}/api/chat")

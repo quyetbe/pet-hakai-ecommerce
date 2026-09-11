@@ -329,7 +329,7 @@ NGUYÊN TẮC TƯ VẤN BÁN HÀNG:
                         output_sections.append(f"🐾 **THÚ CƯNG KHÁC ({len(uncategorized)} bé):**\n" + "\n".join(pet_items))
 
                     return (
-                        f"🌟 **DANH SÁCH ĐẦY ĐỦ TẤT CẢ ({len(all_available_pets)} BÉ THÚ CƯNG) ĐANG CÓ SẴN TẠI PET HAVEN:**\n\n" +
+                        f"🌟 **DANH SÁCH ĐẦY ĐỦ TẤT CẢ ({len(all_available_pets)} BÉ THÚ CƯNG) ĐANG CÓ SẴN TẠI PET HAKAI:**\n\n" +
                         "\n\n".join(output_sections) +
                         f"\n\n🛡️ **Cam kết:** 100% thuần chủng, đã tiêm phòng & tẩy giun, bảo hành sức khỏe 15 ngày toàn diện.\n" +
                         f"🚚 **Freeship toàn quốc** cho đơn từ 5.000.000₫ (xe chuyên dụng điều hòa).\n" +

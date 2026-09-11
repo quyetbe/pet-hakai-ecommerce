@@ -16,7 +16,7 @@ load_dotenv(BASE_DIR / ".env")
 
 class Config:
     """Base Configuration."""
-    SECRET_KEY = os.getenv("SECRET_KEY", "pet-haven-default-dev-secret-key-2026")
+    SECRET_KEY = os.getenv("SECRET_KEY", "pet-hakai-default-dev-secret-key-2026")
     
     # MySQL Database Settings (Default for XAMPP)
     DB_HOST = os.getenv("DB_HOST", "127.0.0.1")

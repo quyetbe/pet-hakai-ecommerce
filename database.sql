@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS `products` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `category_id` INT NOT NULL,
     `name` VARCHAR(150) NOT NULL,
-    `brand` VARCHAR(100) NOT NULL DEFAULT 'Pet Haven',
+    `brand` VARCHAR(100) NOT NULL DEFAULT 'Pet Hakai',
     `price` DECIMAL(12, 2) NOT NULL,
     `stock_quantity` INT NOT NULL DEFAULT 10,
     `description` TEXT DEFAULT NULL,
@@ -142,7 +142,7 @@ ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `image_url` = VALUES(`image_url
 
 -- Thêm Users mẫu (Mật khẩu mặc định '123456')
 INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `full_name`, `phone`, `address`, `role`) VALUES
-(1, 'admin', 'admin@pethaven.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Quản Trị Viên', '0901234567', 'Hà Nội, Việt Nam', 'ADMIN'),
+(1, 'admin', 'admin@pethakai.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Quản Trị Viên', '0901234567', 'Hà Nội, Việt Nam', 'ADMIN'),
 (2, 'customer', 'customer@gmail.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Nguyễn Văn Khách', '0987654321', 'Số 123 Đường Cầu Giấy, Hà Nội', 'CUSTOMER')
 ON DUPLICATE KEY UPDATE `password_hash` = VALUES(`password_hash`), `full_name` = VALUES(`full_name`);
 
@@ -195,7 +195,7 @@ INSERT INTO `products` (`id`, `category_id`, `name`, `brand`, `price`, `stock_qu
 (7, 2, 'Pate Wanpy Tươi Cho Mèo Vị Cá Hồi 80g', 'Wanpy', 25000.00, 60, 'Pate gói tươi giàu omega 3 và DHA, hỗ trợ phát triển trí não và tim mạch cho mèo con.', 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
 (8, 3, 'Cát Đậu Nành Cature Khử Mùi Hút Ẩm 6L', 'Cature', 135000.00, 35, 'Cát vệ sinh hữu cơ làm từ bã đậu phụ tự nhiên, vón cực nhanh, xả trực tiếp vào bồn cầu an toàn.', 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
 (9, 3, 'Cát Vệ Sinh Nhật Bản Đất Sét Hương Táo 8L', 'Japan Litter', 85000.00, 50, 'Cát bentonite thiên nhiên hạt tròn siêu thấm hút, hương táo dịu nhẹ khử sạch mùi khai.', 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
-(10, 4, 'Nhà Cây Cào Móng Cat Tree 3 Tầng Bọc Nhung', 'Pet Haven', 650000.00, 12, 'Tháp cào móng cao cấp 3 tầng kèm võng và chuông đồ chơi, trụ quấn dây thừng sisal bền chắc.', 'https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
+(10, 4, 'Nhà Cây Cào Móng Cat Tree 3 Tầng Bọc Nhung', 'Pet Hakai', 650000.00, 12, 'Tháp cào móng cao cấp 3 tầng kèm võng và chuông đồ chơi, trụ quấn dây thừng sisal bền chắc.', 'https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
 (11, 4, 'Bóng Đồ Chơi Gặm Sạch Răng Cho Cún', 'KONG', 65000.00, 45, 'Chất liệu cao su non thiên nhiên siêu dai, rãnh răng cưa mát-xa nướu và làm sạch mảng bám.', 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
 (12, 5, 'Đệm Nằm Tròn Lông Vũ Siêu Êm Size L', 'Pet Dream', 280000.00, 20, 'Nệm tròn xù lông mịn bông siêu mềm mại, tạo cảm giác ấm cúng và giảm stress cho cún mèo.', 'https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
 (13, 5, 'Lồng Vận Chuyển Hàng Không Cửa Kim Loại Size M', 'IRIS', 450000.00, 15, 'Lồng nhựa cứng chuyên dụng tiêu chuẩn IATA vận chuyển thú cưng bằng xe hơi và máy bay an toàn.', 'https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?auto=format&fit=crop&w=600&q=80', 'AVAILABLE'),
