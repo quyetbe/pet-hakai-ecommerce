@@ -38,9 +38,59 @@ def seed_database():
         # Schema migrations
         try:
             db.session.execute(text("ALTER TABLE `categories` ADD COLUMN IF NOT EXISTS `image_url` VARCHAR(500) DEFAULT NULL;"))
+            db.session.execute(text("ALTER TABLE `users` MODIFY COLUMN `role` ENUM('CUSTOMER', 'MANAGER', 'ADMIN') NOT NULL DEFAULT 'CUSTOMER';"))
             db.session.commit()
         except Exception:
             db.session.rollback()
+
+        # Seed Default Users (Admin, Manager, Customer)
+        users_seed = [
+            {
+                "username": "admin",
+                "email": "admin@pethakai.com",
+                "full_name": "Quản Trị Viên",
+                "phone": "0901234567",
+                "address": "Hà Nội, Việt Nam",
+                "role": "ADMIN",
+                "password": "123456",
+            },
+            {
+                "username": "manager",
+                "email": "manager@pethakai.com",
+                "full_name": "Quản Lý Cửa Hàng",
+                "phone": "0862140010",
+                "address": "Số 456 Đường Kim Mã, Ba Đình, Hà Nội",
+                "role": "MANAGER",
+                "password": "123456",
+            },
+            {
+                "username": "customer",
+                "email": "customer@gmail.com",
+                "full_name": "Nguyễn Văn Khách",
+                "phone": "0987654321",
+                "address": "Số 123 Đường Cầu Giấy, Hà Nội",
+                "role": "CUSTOMER",
+                "password": "123456",
+            },
+        ]
+        for u_data in users_seed:
+            user = User.query.filter((User.username == u_data["username"]) | (User.email == u_data["email"])).first()
+            if not user:
+                user = User(
+                    username=u_data["username"],
+                    email=u_data["email"],
+                    full_name=u_data["full_name"],
+                    phone=u_data["phone"],
+                    address=u_data["address"],
+                    role=u_data["role"],
+                )
+                user.set_password(u_data["password"])
+                db.session.add(user)
+            else:
+                user.role = u_data["role"]
+                user.full_name = u_data["full_name"]
+        db.session.commit()
+        logger.info("Users seeded successfully (Admin, Manager, Customer).")
 
         # 1. Seed Pet Categories
         categories_data = [

@@ -19,7 +19,7 @@ class User(db.Model):
     full_name = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.String(20), nullable=True)
     address = db.Column(db.String(255), nullable=True)
-    role = db.Column(db.Enum("CUSTOMER", "ADMIN", name="user_roles"), default="CUSTOMER", nullable=False)
+    role = db.Column(db.Enum("CUSTOMER", "MANAGER", "ADMIN", name="user_roles"), default="CUSTOMER", nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now, nullable=False)
 
@@ -42,6 +42,16 @@ class User(db.Model):
     def is_admin(self) -> bool:
         """Checks if user has admin role."""
         return self.role == "ADMIN"
+
+    @property
+    def is_manager(self) -> bool:
+        """Checks if user has manager or admin privileges."""
+        return self.role in ("MANAGER", "ADMIN")
+
+    @property
+    def is_staff(self) -> bool:
+        """Checks if user is staff (manager or admin)."""
+        return self.role in ("MANAGER", "ADMIN")
 
     def to_dict(self) -> dict:
         """Serializes user data (excludes sensitive fields)."""

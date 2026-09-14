@@ -150,7 +150,7 @@ def order_detail(order_code: str):
     if "user_id" in session:
         user_id = session["user_id"]
         user_role = session.get("role", "CUSTOMER")
-        if order.user_id and order.user_id != user_id and user_role != "ADMIN":
+        if order.user_id and order.user_id != user_id and user_role not in ("ADMIN", "MANAGER"):
             flash("Bạn không có quyền xem đơn hàng này.", "danger")
             return redirect(url_for("main.index"))
 

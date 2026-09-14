@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Quản Lý Tài Khoản & Phân Quyền | Pet Hakai{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<div class="page-banner admin-banner">
+    <div class="container">
+        <div class="flex-between align-center">
+            <div>
+                <h1 class="page-title"><i class="fa-solid fa-users-gear text-danger"></i> Quản Lý Tài Khoản & Phân Quyền</h1>
+                <p class="page-subtitle">Thiết lập vai trò Khách hàng, Quản lý (Manager) và Quản trị viên (Admin)</p>
+            </div>
+            <div class="flex-gap">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Filter Tabs & Search Bar -->
+    <div class="admin-filter-bar mb-4">
+        <!-- Role Filter Tabs -->
+        <div class="filter-tabs flex-gap">
+            <a href="{{ url_for('admin.list_users', q=query) }}" class="btn btn-sm {% if not role %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Tất cả ({{ counts.all }})
+            </a>
+            <a href="{{ url_for('admin.list_users', role='CUSTOMER', q=query) }}" class="btn btn-sm {% if role == 'CUSTOMER' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Khách hàng ({{ counts.customer }})
+            </a>
+            <a href="{{ url_for('admin.list_users', role='MANAGER', q=query) }}" class="btn btn-sm {% if role == 'MANAGER' %}btn-warning text-white{% else %}btn-outline-warning{% endif %}">
+                Quản lý ({{ counts.manager }})
+            </a>
+            <a href="{{ url_for('admin.list_users', role='ADMIN', q=query) }}" class="btn btn-sm {% if role == 'ADMIN' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                Admin ({{ counts.admin }})
+            </a>
+        </div>
+
+        <!-- Search Form -->
+        <form action="{{ url_for('admin.list_users') }}" method="GET" class="admin-search-form">
+            {% if role %}
+            <input type="hidden" name="role" value="{{ role }}">
+            {% endif %}
+            <div class="search-input-group">
+                <input type="text" name="q" placeholder="Tìm theo tên, username, email, SĐT..." value="{{ query }}" class="form-control">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+                {% if query or role %}
+                <a href="{{ url_for('admin.list_users') }}" class="btn btn-outline-secondary" title="Xóa bộ lọc"><i class="fa-solid fa-rotate-left"></i></a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-responsive bg-white rounded shadow-sm p-3">
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>Họ và Tên</th>
+                    <th>Tài Khoản / Email</th>
+                    <th>Số Điện Thoại & Địa Chỉ</th>
+                    <th>Ngày Đăng Ký</th>
+                    <th>Vai Trò Hiện Tại</th>
+                    <th style="width: 250px;">Thiết Lập Quyền Hạn</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if users %}
+                    {% for u in users %}
+                    <tr>
+                        <td class="font-bold text-muted">#{{ u.id }}</td>
+                        <td>
+                            <div class="font-bold text-dark">{{ u.full_name }}</div>
+                            {% if u.id == session.get('user_id') %}
+                            <span class="badge badge-info text-xs" style="font-size: 0.7rem;">(Bạn)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div><i class="fa-solid fa-user text-muted text-xs"></i> <strong>{{ u.username }}</strong></div>
+                            <div class="text-sm text-muted"><i class="fa-solid fa-envelope text-xs"></i> {{ u.email }}</div>
+                        </td>
+                        <td>
+                            <div><i class="fa-solid fa-phone text-muted text-xs"></i> {{ u.phone or 'Chưa cập nhật' }}</div>
+                            <div class="text-xs text-muted" title="{{ u.address }}"><i class="fa-solid fa-location-dot text-xs"></i> {{ u.address or 'Chưa có' }}</div>
+                        </td>
+                        <td class="text-sm text-muted">
+                            {{ u.created_at.strftime('%d/%m/%Y %H:%M') if u.created_at else '---' }}
+                        </td>
+                        <td>
+                            {% if u.role == 'ADMIN' %}
+                            <span class="badge badge-danger" style="font-size: 0.8rem; padding: 4px 10px;">
+                                <i class="fa-solid fa-crown"></i> Admin
+                            </span>
+                            {% elif u.role == 'MANAGER' %}
+                            <span class="badge badge-warning" style="font-size: 0.8rem; padding: 4px 10px; background: #f59e0b; color: #fff;">
+                                <i class="fa-solid fa-user-tie"></i> Quản Lý
+                            </span>
+                            {% else %}
+                            <span class="badge badge-secondary" style="font-size: 0.8rem; padding: 4px 10px;">
+                                <i class="fa-solid fa-user"></i> Khách Hàng
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.id == session.get('user_id') %}
+                            <span class="text-xs text-muted font-italic">
+                                <i class="fa-solid fa-lock text-xs"></i> Đang đăng nhập (Không thể tự đổi)
+                            </span>
+                            {% else %}
+                            <form action="{{ url_for('admin.update_user_role', user_id=u.id) }}" method="POST" class="d-flex align-center gap-2" onsubmit="return confirm('Bạn có chắc muốn đổi vai trò tài khoản {{ u.username }} thành vai trò đã chọn?');">
+                                <select name="role" class="form-select form-select-sm" style="padding: 4px 8px; font-size: 0.85rem; border-radius: 6px;">
+                                    <option value="CUSTOMER" {% if u.role == 'CUSTOMER' %}selected{% endif %}>Khách hàng (Customer)</option>
+                                    <option value="MANAGER" {% if u.role == 'MANAGER' %}selected{% endif %}>Quản lý (Manager)</option>
+                                    <option value="ADMIN" {% if u.role == 'ADMIN' %}selected{% endif %}>Quản trị viên (Admin)</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary" title="Lưu thay đổi vai trò">
+                                    <i class="fa-solid fa-check"></i> Lưu
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-user-slash text-4xl text-muted mb-2"></i>
+                                <p class="text-muted">Không tìm thấy tài khoản người dùng nào phù hợp với điều kiện tìm kiếm.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <nav class="pagination-wrap mt-4">
+        <ul class="pagination">
+            {% if pagination.has_prev %}
+            <li class="page-item">
+                <a href="{{ url_for('admin.list_users', page=pagination.prev_num, q=query, role=role) }}" class="page-link">
+                    <i class="fa-solid fa-chevron-left"></i> Trước
+                </a>
+            </li>
+            {% endif %}
+
+            {% for p in range(1, pagination.pages + 1) %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                <a href="{{ url_for('admin.list_users', page=p, q=query, role=role) }}" class="page-link">{{ p }}</a>
+            </li>
+            {% endfor %}
+
+            {% if pagination.has_next %}
+            <li class="page-item">
+                <a href="{{ url_for('admin.list_users', page=pagination.next_num, q=query, role=role) }}" class="page-link">
+                    Sau <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

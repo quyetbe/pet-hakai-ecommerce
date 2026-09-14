@@ -23,8 +23,10 @@
     <div class="top-bar">
         <div class="container top-bar-container">
             <div class="top-bar-left">
-                {% if current_user and current_user.is_admin %}
-                <a href="{{ url_for('admin.dashboard') }}" class="admin-top-link mr-2"><i class="fa-solid fa-gauge-high"></i> Admin Dashboard</a>
+                {% if current_user and current_user.is_manager %}
+                <a href="{{ url_for('admin.dashboard') }}" class="admin-top-link mr-2">
+                    <i class="fa-solid fa-gauge-high"></i> {% if current_user.is_admin %}Admin Dashboard{% else %}Quản Lý Cửa Hàng{% endif %}
+                </a>
                 <span class="divider">|</span>
                 {% endif %}
                 <span><i class="fa-solid fa-phone"></i> 0862.140.010</span>
@@ -89,10 +91,10 @@
                         </a>
                     </li>
                     
-                    {% if current_user and current_user.is_admin %}
+                    {% if current_user and current_user.is_manager %}
                     <li class="dropdown">
                         <a href="javascript:void(0)" class="nav-link dropdown-toggle {% if request.blueprint == 'admin' %}active{% endif %}" role="button" aria-expanded="false">
-                            <i class="fa-solid fa-screwdriver-wrench"></i> Quản Trị <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <i class="fa-solid fa-screwdriver-wrench"></i> {% if current_user.is_admin %}Quản Trị{% else %}Quản Lý{% endif %} <i class="fa-solid fa-chevron-down text-xs"></i>
                         </a>
                         <ul class="dropdown-menu">
                             <li><a href="{{ url_for('admin.dashboard') }}" class="font-bold text-primary"><i class="fa-solid fa-chart-line"></i> Dashboard Tổng Quan</a></li>
@@ -104,6 +106,10 @@
                             <li><a href="{{ url_for('admin.create_product') }}"><i class="fa-solid fa-box-open"></i> Thêm Sản Phẩm</a></li>
                             <li class="divider"></li>
                             <li><a href="{{ url_for('admin.list_orders') }}"><i class="fa-solid fa-boxes-packing"></i> Quản lý Đơn Hàng</a></li>
+                            {% if current_user.is_admin %}
+                            <li class="divider"></li>
+                            <li><a href="{{ url_for('admin.list_users') }}" class="text-danger font-bold"><i class="fa-solid fa-users-gear"></i> Quản lý Tài Khoản & Phân Quyền</a></li>
+                            {% endif %}
                         </ul>
                     </li>
                     {% endif %}
@@ -137,12 +143,26 @@
                             <i class="fa-solid fa-chevron-down text-xs"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-right">
-                            <li class="dropdown-header">Xin chào, <strong>{{ current_user.full_name }}</strong></li>
-                            {% if current_user.is_admin %}
-                            <li><a href="{{ url_for('admin.dashboard') }}" class="text-primary font-bold"><i class="fa-solid fa-gauge-high"></i> Dashboard Tổng Quan</a></li>
+                            <li class="dropdown-header">
+                                <div>Xin chào, <strong>{{ current_user.full_name }}</strong></div>
+                                <div style="margin-top: 4px;">
+                                    {% if current_user.role == 'ADMIN' %}
+                                    <span class="badge badge-danger" style="font-size: 0.72rem; padding: 2px 8px;">Quản Trị Viên (Admin)</span>
+                                    {% elif current_user.role == 'MANAGER' %}
+                                    <span class="badge badge-warning" style="font-size: 0.72rem; padding: 2px 8px; background-color: #f59e0b; color: #fff;">Quản Lý (Manager)</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary" style="font-size: 0.72rem; padding: 2px 8px;">Khách Hàng</span>
+                                    {% endif %}
+                                </div>
+                            </li>
+                            {% if current_user.is_manager %}
+                            <li><a href="{{ url_for('admin.dashboard') }}" class="text-primary font-bold"><i class="fa-solid fa-gauge-high"></i> Dashboard Quản Lý</a></li>
                             <li><a href="{{ url_for('admin.list_pets') }}"><i class="fa-solid fa-paw"></i> Quản lý Kho Thú Cưng</a></li>
                             <li><a href="{{ url_for('admin.list_products') }}"><i class="fa-solid fa-cubes"></i> Quản lý Sản Phẩm</a></li>
                             <li><a href="{{ url_for('admin.list_orders') }}"><i class="fa-solid fa-boxes-packing"></i> Quản lý Đơn Hàng</a></li>
+                            {% if current_user.is_admin %}
+                            <li><a href="{{ url_for('admin.list_users') }}" class="text-danger font-bold"><i class="fa-solid fa-users-gear"></i> Quản lý Tài Khoản & Phân Quyền</a></li>
+                            {% endif %}
                             <li class="divider"></li>
                             {% endif %}
                             <li><a href="{{ url_for('orders.track_order') }}"><i class="fa-solid fa-truck-fast"></i> Tra cứu đơn hàng</a></li>

@@ -81,7 +81,7 @@ class AuthService:
                 full_name=full_name,
                 phone=phone,
                 address=address,
-                role=role if role in ("CUSTOMER", "ADMIN") else "CUSTOMER",
+                role=role if role in ("CUSTOMER", "MANAGER", "ADMIN") else "CUSTOMER",
             )
             user.set_password(password)
 
@@ -163,3 +163,71 @@ class AuthService:
         except Exception as e:
             logger.error("Error retrieving user by username '%s': %s", username, str(e))
             return None
+
+    @staticmethod
+    def update_user_role(
+        user_id: int, new_role: str, current_admin_id: int
+    ) -> Tuple[bool, Optional[str]]:
+        """
+        Updates the role of a user (CUSTOMER, MANAGER, ADMIN).
+        Only accessible by administrators.
+        Prevents admin from demoting themselves to avoid lockout.
+        """
+        new_role = (new_role or "").strip().upper()
+        if new_role not in ("CUSTOMER", "MANAGER", "ADMIN"):
+            return False, f"Vai trò '{new_role}' không hợp lệ."
+
+        if user_id == current_admin_id and new_role != "ADMIN":
+            return False, "Bạn không thể tự hạ quyền Quản trị viên (Admin) của chính mình."
+
+        user = db.session.get(User, user_id)
+        if not user:
+            return False, "Không tìm thấy tài khoản người dùng."
+
+        try:
+            user.role = new_role
+            db.session.commit()
+            logger.info("Admin ID %d updated User ID %d to role %s", current_admin_id, user_id, new_role)
+            return True, f"Cập nhật vai trò tài khoản '{user.username}' thành '{new_role}' thành công."
+        except Exception as e:
+            db.session.rollback()
+            logger.error("Error updating user role for User %d: %s", user_id, str(e))
+            return False, "Lỗi cơ sở dữ liệu khi cập nhật vai trò người dùng."
+
+    @staticmethod
+    def get_all_users_admin(
+        query: str = "",
+        role: str = "",
+        page: int = 1,
+        per_page: int = 15,
+    ) -> dict:
+        """
+        Retrieves paginated user accounts for administration.
+        """
+        q = User.query
+
+        if query:
+            search = f"%{query.strip()}%"
+            q = q.filter(
+                (User.username.ilike(search))
+                | (User.email.ilike(search))
+                | (User.full_name.ilike(search))
+                | (User.phone.ilike(search))
+            )
+
+        if role and role.upper() in ("CUSTOMER", "MANAGER", "ADMIN"):
+            q = q.filter(User.role == role.upper())
+
+        q = q.order_by(User.id.desc())
+        pagination = q.paginate(page=page, per_page=per_page, error_out=False)
+
+        return {
+            "items": pagination.items,
+            "total": pagination.total,
+            "page": pagination.page,
+            "pages": pagination.pages,
+            "has_prev": pagination.has_prev,
+            "has_next": pagination.has_next,
+            "prev_num": pagination.prev_num,
+            "next_num": pagination.next_num,
+        }

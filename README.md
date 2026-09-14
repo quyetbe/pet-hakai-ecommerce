@@ -125,8 +125,9 @@ python run.py
 
 | Tài khoản | Username | Mật khẩu | Quyền hạn (Role) |
 |---|---|---|---|
-| Quản trị viên | `admin` | `123456` | ADMIN |
-| Khách hàng | `customer` | `123456` | CUSTOMER |
+| Quản trị viên | `admin` | `123456` | ADMIN (Toàn quyền hệ thống & phân quyền) |
+| Quản lý cửa hàng | `manager` | `123456` | MANAGER (Quản lý kho thú cưng, phụ kiện, đơn hàng) |
+| Khách hàng | `customer` | `123456` | CUSTOMER (Khách mua sắm) |
 
 ---
 

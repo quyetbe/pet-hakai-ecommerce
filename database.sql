@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `full_name` VARCHAR(100) NOT NULL,
     `phone` VARCHAR(20) DEFAULT NULL,
     `address` VARCHAR(255) DEFAULT NULL,
-    `role` ENUM('CUSTOMER', 'ADMIN') NOT NULL DEFAULT 'CUSTOMER',
+    `role` ENUM('CUSTOMER', 'MANAGER', 'ADMIN') NOT NULL DEFAULT 'CUSTOMER',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX `idx_users_username` (`username`),
@@ -143,7 +143,8 @@ ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `image_url` = VALUES(`image_url
 -- Thêm Users mẫu (Mật khẩu mặc định '123456')
 INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `full_name`, `phone`, `address`, `role`) VALUES
 (1, 'admin', 'admin@pethakai.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Quản Trị Viên', '0901234567', 'Hà Nội, Việt Nam', 'ADMIN'),
-(2, 'customer', 'customer@gmail.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Nguyễn Văn Khách', '0987654321', 'Số 123 Đường Cầu Giấy, Hà Nội', 'CUSTOMER')
+(2, 'customer', 'customer@gmail.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Nguyễn Văn Khách', '0987654321', 'Số 123 Đường Cầu Giấy, Hà Nội', 'CUSTOMER'),
+(3, 'manager', 'manager@pethakai.com', 'scrypt:32768:8:1$XiQ7nzPbf0x0SA1n$f8302d72aa3212663bbbe6cf73aa7495206b17192622e3975401b5b94965871fcffae8db05d323a1f51f04c85b4845ec8d032ec0a5ac0ff4c994bf750f87e6d6', 'Quản Lý Cửa Hàng', '0862140010', 'Số 456 Đường Kim Mã, Ba Đình, Hà Nội', 'MANAGER')
 ON DUPLICATE KEY UPDATE `password_hash` = VALUES(`password_hash`), `full_name` = VALUES(`full_name`);
 
 -- Thêm 24 Thú Cưng Đa Dạng

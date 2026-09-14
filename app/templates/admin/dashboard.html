@@ -7,10 +7,28 @@
     <div class="container">
         <div class="flex-between align-center">
             <div>
-                <h1 class="page-title"><i class="fa-solid fa-chart-line"></i> Trung Tâm Quản Trị Hệ Thống</h1>
-                <p class="page-subtitle">Quản lý kho thú cưng, sản phẩm phụ kiện, đơn hàng và doanh thu</p>
+                <h1 class="page-title">
+                    <i class="fa-solid fa-chart-line"></i> Trung Tâm {% if current_user.is_admin %}Quản Trị Hệ Thống{% else %}Quản Lý Cửa Hàng{% endif %}
+                    {% if current_user.role == 'ADMIN' %}
+                    <span class="badge badge-danger ml-2" style="font-size: 0.85rem; vertical-align: middle;">Admin</span>
+                    {% elif current_user.role == 'MANAGER' %}
+                    <span class="badge badge-warning ml-2" style="font-size: 0.85rem; vertical-align: middle; background: #f59e0b; color: #fff;">Manager</span>
+                    {% endif %}
+                </h1>
+                <p class="page-subtitle">
+                    {% if current_user.is_admin %}
+                    Quản lý kho thú cưng, phụ kiện, vòng đời đơn hàng, phân quyền nhân sự và doanh thu
+                    {% else %}
+                    Quản lý kho thú cưng, cập nhật sản phẩm, kiểm soát tồn kho và theo dõi tiến độ đơn hàng
+                    {% endif %}
+                </p>
             </div>
             <div class="flex-gap">
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin.list_users') }}" class="btn btn-danger">
+                    <i class="fa-solid fa-users-gear"></i> Phân Quyền
+                </a>
+                {% endif %}
                 <a href="{{ url_for('admin.create_pet') }}" class="btn btn-warning">
                     <i class="fa-solid fa-plus-circle"></i> Thêm Thú Cưng
                 </a>
@@ -72,6 +90,23 @@
             </div>
             <a href="{{ url_for('admin.list_orders') }}" class="stat-link">Chi tiết <i class="fa-solid fa-arrow-right"></i></a>
         </div>
+
+        {% if current_user.is_admin %}
+        <div class="stat-card">
+            <div class="stat-icon-wrap bg-red-light text-danger" style="background-color: #fee2e2; color: #ef4444;">
+                <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Tài Khoản & Phân Quyền</span>
+                <h2 class="stat-number text-primary">{{ total_users }}</h2>
+                <span class="stat-sub text-muted">
+                    <span class="text-primary font-bold">{{ total_managers }}</span> Quản lý | 
+                    <span class="text-danger font-bold">{{ total_admins }}</span> Admin
+                </span>
+            </div>
+            <a href="{{ url_for('admin.list_users') }}" class="stat-link text-danger">Phân quyền <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        {% endif %}
     </div>
 
     <!-- Quick Sections Grid -->
