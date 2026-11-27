@@ -10,7 +10,7 @@ Hệ thống Website E-Commerce Bán Thú Cưng trực tuyến hoàn chỉnh, ki
 - **Database**: MySQL 8.x (XAMPP / phpMyAdmin), PyMySQL, Cryptography.
 - **Frontend**: HTML5 Semantic, Modern Responsive CSS3 (Glassmorphism & Pet Theme), Vanilla JavaScript (AJAX Cart & AI Chat Stream).
 - **AI Integration**: Google GenAI SDK (`google-genai` / `google-generativeai`) với Prompt Engineering chuẩn y tế thú y và cơ chế Offline Fallback thông minh.
-- **Testing**: PyTest, PyTest-Mock (Đã kiểm thử 26/26 Test Cases đạt 100% PASS).
+- **Testing**: PyTest, PyTest-Mock (Đã kiểm thử 67/67 Test Cases đạt 100% PASS).
 
 ---
 
@@ -87,12 +87,16 @@ Cách 1: Truy cập `http://localhost/phpmyadmin` -> Bấm vào tab **Import** -
 Cách 2: Chạy script tự động `seed.py` ở Bước 4.
 
 ### Bước 3: Cấu hình Môi trường (.env)
-File `.env` đã được tạo sẵn trong thư mục gốc. Cấu hình mặc định:
+Sao chép file `.env.example` thành `.env` trong thư mục gốc và cấu hình theo môi trường của bạn:
+```bash
+cp .env.example .env
+```
+Nội dung cấu hình mẫu:
 ```ini
 FLASK_APP=run.py
 FLASK_ENV=development
 FLASK_DEBUG=1
-SECRET_KEY=pet-hakai-secure-secret-key-2026
+SECRET_KEY=your_secret_key_here
 
 # MySQL Database (XAMPP localhost)
 DB_HOST=127.0.0.1
@@ -103,7 +107,7 @@ DB_NAME=pet_store_db
 
 # Google Gemini API Key (Tùy chọn)
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-1.5-flash
+GEMINI_MODEL=gemini-2.5-flash-lite
 ```
 
 > **Ghi chú về Gemini API**: Bạn có thể lấy API Key miễn phí tại [Google AI Studio](https://aistudio.google.com/). Nếu chưa điền key, hệ thống tự động kích hoạt chế độ **Offline Fallback thông minh**, đảm bảo trải nghiệm chat tư vấn thú y vẫn phản hồi chính xác mà không gặp lỗi.
@@ -121,28 +125,33 @@ python run.py
 
 ---
 
-## 🔑 Tài Khoản Mẫu Đã Tạo Sẵn
+## 🔑 Tài Khoản Mẫu Đã Tạo Sẵn (Phục Vụ Kiểm Thử)
 
-| Tài khoản | Username | Mật khẩu | Quyền hạn (Role) |
-|---|---|---|---|
-| Quản trị viên | `admin` | `123456` | ADMIN (Toàn quyền hệ thống & phân quyền) |
-| Quản lý cửa hàng | `manager` | `123456` | MANAGER (Quản lý kho thú cưng, phụ kiện, đơn hàng) |
-| Khách hàng | `customer` | `123456` | CUSTOMER (Khách mua sắm) |
+| Tài khoản | Username / Email | Mật khẩu | Quyền hạn (Role) | Mô tả sử dụng |
+|---|---|---|---|---|
+| **Tài khoản kiểm thử đề tài** | `linhdtt` / `linhdtt@gmail.com` | `123456` | `CUSTOMER` | Tài khoản mặc định theo đúng các ca kiểm thử `[Login-1]` đến `[Login-5]` |
+| **Quản trị viên** | `admin` | `123456` | `ADMIN` | Toàn quyền hệ thống, phân quyền Manager / Customer, Dashboard doanh thu |
+| **Quản lý cửa hàng** | `manager` | `123456` | `MANAGER` | Quản trị kho thú cưng, sản phẩm, duyệt đơn và đối soát thanh toán VietQR |
+| **Khách hàng** | `customer` | `123456` | `CUSTOMER` | Khách hàng mua sắm thú cưng & phụ kiện |
 
 ---
 
-## 🧪 Chạy Bộ Test Cases (Kiểm Thử Phần Mềm - KTPM)
+## 🧪 Chạy Toàn Bộ Test Suite Tự Động (Automation Testing)
 
-Để chạy toàn bộ 26 Unit Tests & Integration Tests:
+Để chạy toàn bộ **67 Automated Unit & Integration Tests**:
 ```bash
 pytest -v
 ```
 
-Kết quả kiểm thử:
-- `test_ai_service.py`: 4 passed (Fallback prompt, empty query validation, API integration).
-- `test_auth.py`: 9 passed (Validation, duplicate prevention, password hashing security, session auth).
-- `test_cart_order.py`: 5 passed (Precise Decimal math, stock locking, transactional rollback).
-- `test_pet_service.py`: 7 passed (Catalog querying, boundary price filtering, category slug lookup).
-- `test_e2e_flow.py`: 1 passed (Full user journey: Register -> Login -> Browse -> AI Consultation -> Cart -> Checkout -> Order confirmation).
+Kết quả kiểm thử tự động:
+- `tests/test_auth.py`: 12 passed (Đầy đủ ca [Login-1] -> [Login-5], kiểm tra form rỗng, sai pass, tài khoản `linhdtt`).
+- `tests/test_cart_order.py`: 10 passed (Tính toán Decimal, chính sách Freeship 5M, đối soát VietQR, ACID transaction).
+- `tests/test_admin_crud.py`: 8 passed (CRUD thú cưng, phụ kiện, upload ảnh, Dashboard KPI).
+- `tests/test_manager_role.py`: 9 passed (Phân quyền RBAC Admin vs Manager vs Customer, bảo mật người dùng).
+- `tests/test_ai_service.py`: 9 passed (Context MySQL, đồng bộ kho hàng, tư vấn Gemini và Offline Fallback).
+- `tests/test_pet_service.py`: 7 passed (Lọc giá biên, tìm kiếm theo keyword, kiểm tra tồn kho khả dụng).
+- `tests/test_products.py`: 6 passed (Danh mục thức ăn/phụ kiện, tồn kho sản phẩm, luồng mua sắm phụ kiện).
+- `tests/test_reviews.py`: 5 passed (Đánh giá 5 sao, validate rating, thống kê sao trung bình).
+- `tests/test_e2e_flow.py`: 1 passed (Luồng E2E trọn vẹn từ Khách duyệt hàng -> AI tư vấn -> Giỏ -> VietQR -> Nhận hàng).
 
-**Tổng: 26/26 tests passed (100% PASS, 0 Errors, 0 Warnings).**
+**Tổng kết: 67/67 tests passed 100% (0 Failures, 0 Errors).**

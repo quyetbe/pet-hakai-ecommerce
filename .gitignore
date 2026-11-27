@@ -60,7 +60,27 @@ htmlcov/
 # Logs
 *.log
 
-# Office temp files
+# Office temp files & coursework documents
 ~$*.docx
 ~$*.xlsx
 ~$*.pptx
+*.docx
+*.xlsx
+*.pdf
+*.drawio
+
+# Local helper scripts (coursework / report generators)
+generate_tc.py
+build_full_testcases.py
+fix_chapter3.py
+update_btl_docx.py
+
+# Local screenshots & unused media assets
+screenshots/
+app/static/uploads/
+app/static/videos/anime_hero.mp4
+app/static/videos/anime_hero.webm
+app/static/videos/anime_hero_web.mp4
+app/static/videos/hero_cats.webm
+app/static/videos/hero_pets.mp4
+app/static/videos/hero_pets.webm
