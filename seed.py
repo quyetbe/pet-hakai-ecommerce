@@ -72,6 +72,15 @@ def seed_database():
                 "role": "CUSTOMER",
                 "password": "123456",
             },
+            {
+                "username": "linhdtt",
+                "email": "linhdtt@gmail.com",
+                "full_name": "Đỗ Thị Thùy Linh",
+                "phone": "0912345678",
+                "address": "Số 88 Phố Vọng, Hai Bà Trưng, Hà Nội",
+                "role": "CUSTOMER",
+                "password": "123456",
+            },
         ]
         for u_data in users_seed:
             user = User.query.filter((User.username == u_data["username"]) | (User.email == u_data["email"])).first()

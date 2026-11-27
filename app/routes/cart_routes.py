@@ -10,6 +10,7 @@ from app.services.cart_service import CartService
 cart_bp = Blueprint("cart", __name__, url_prefix="/cart")
 
 
+@cart_bp.route("")
 @cart_bp.route("/")
 def view_cart():
     """Displays shopping cart overview."""

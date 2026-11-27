@@ -113,8 +113,11 @@ class AuthService:
         Returns:
             Tuple[Optional[User], Optional[str]]: (User object, Error message)
         """
-        if not username_or_email or not password:
-            return None, "Vui lòng nhập đầy đủ tên đăng nhập/email và mật khẩu."
+        if not username_or_email or not str(username_or_email).strip():
+            return None, "Email không được để trống"
+
+        if not password or not str(password).strip():
+            return None, "Mật khẩu không được để trống."
 
         identifier = username_or_email.strip()
 
@@ -126,11 +129,8 @@ class AuthService:
                 ).first()
             )
 
-            if not user:
-                return None, "Tài khoản hoặc mật khẩu không chính xác."
-
-            if not user.check_password(password):
-                return None, "Tài khoản hoặc mật khẩu không chính xác."
+            if not user or not user.check_password(password):
+                return None, "Sai tên đăng nhập hoặc mật khẩu."
 
             logger.info("User '%s' authenticated successfully.", user.username)
             return user, None

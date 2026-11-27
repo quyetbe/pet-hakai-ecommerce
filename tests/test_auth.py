@@ -97,19 +97,45 @@ def test_authenticate_user_success(app, init_db):
 
 
 def test_authenticate_user_wrong_password(app, init_db):
-    """Test authentication failure on incorrect password."""
+    """Test authentication failure on incorrect password ([Login-5])."""
     with app.app_context():
         user, err = AuthService.authenticate_user("customer_test", "WrongPassword!")
         assert user is None
-        assert "không chính xác" in err.lower()
+        assert "sai tên đăng nhập hoặc mật khẩu" in err.lower()
 
 
 def test_authenticate_user_nonexistent(app, init_db):
-    """Test authentication failure on nonexistent user."""
+    """Test authentication failure on nonexistent user ([Login-4])."""
     with app.app_context():
         user, err = AuthService.authenticate_user("ghost_user", "AnyPassword")
         assert user is None
-        assert "không chính xác" in err.lower()
+        assert "sai tên đăng nhập hoặc mật khẩu" in err.lower()
+
+
+def test_authenticate_empty_email(app, init_db):
+    """Test [Login-1]: Empty email validation."""
+    with app.app_context():
+        user, err = AuthService.authenticate_user("", "123456")
+        assert user is None
+        assert err == "Email không được để trống"
+
+
+def test_authenticate_empty_password(app, init_db):
+    """Test [Login-2]: Empty password validation."""
+    with app.app_context():
+        user, err = AuthService.authenticate_user("customer@test.com", "")
+        assert user is None
+        assert err == "Mật khẩu không được để trống."
+
+
+def test_authenticate_linhdtt_account(app, init_db):
+    """Test [Login-3]: Successful authentication with linhdtt account."""
+    with app.app_context():
+        user, err = AuthService.authenticate_user("linhdtt@gmail.com", "123456")
+        assert err is None
+        assert user is not None
+        assert user.username == "linhdtt"
+        assert user.email == "linhdtt@gmail.com"
 
 
 def test_auth_routes_e2e(client, init_db):

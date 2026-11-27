@@ -75,7 +75,17 @@ def init_db(app):
         )
         manager.set_password("Manager@123")
 
-        db.session.add_all([admin, manager, customer])
+        linhdtt = User(
+            username="linhdtt",
+            email="linhdtt@gmail.com",
+            full_name="Đỗ Thị Thùy Linh",
+            phone="0912345678",
+            address="Hanoi",
+            role="CUSTOMER"
+        )
+        linhdtt.set_password("123456")
+
+        db.session.add_all([admin, manager, customer, linhdtt])
 
         # Add Pets
         pet1 = Pet(
